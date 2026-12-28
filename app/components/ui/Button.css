@@ -1,0 +1,108 @@
+.btn .btnContent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+.btnContent[data-concealed] {
+  opacity: 0;
+}
+.btn > .btnSpinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn .btnSpinner {
+    animation: buttonSpin 0.85s linear infinite;
+  }
+  @keyframes buttonSpin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+.btn[data-size="sm"] {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 14px;
+  gap: 7px;
+  --key-radius: 11px;
+}
+.btn[data-size="lg"] {
+  min-height: 56px;
+  padding-inline: 26px;
+  font-size: 18px;
+  --key-radius: 16px;
+}
+.btn.iconAction[data-size="sm"] {
+  width: 36px;
+  padding: 0;
+}
+.btn.iconAction[data-size="lg"] {
+  width: 56px;
+  padding: 0;
+}
+.btn[data-full] {
+  width: 100%;
+}
+.btn[data-variant="danger"] {
+  background: var(--danger);
+  color: var(--white);
+  border-color: var(--danger-edge);
+  --base: var(--danger-edge);
+}
+.btn:is(
+  [data-variant="outline"],
+  [data-variant="ghost"],
+  [data-variant="link"]
+) {
+  background: transparent;
+  color: var(--ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn:is(
+    [data-variant="outline"],
+    [data-variant="ghost"],
+    [data-variant="link"]
+  )::before {
+  content: none;
+}
+.btn[data-variant="outline"] {
+  border-color: var(--line);
+}
+.btn[data-variant="link"] {
+  color: var(--accent-text);
+  padding-inline: 0;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .btn:is([data-variant="outline"], [data-variant="ghost"]):not(
+      [aria-disabled]
+    ):hover {
+    background: var(--soft);
+    box-shadow: none;
+    transform: none;
+  }
+  .btn[data-variant="link"]:not([aria-disabled]):hover {
+    transform: none;
+    box-shadow: none;
+    text-decoration: underline;
+  }
+}
+.btn[aria-disabled="true"]:is(button, a) {
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: grayscale(0.7);
+  opacity: 0.55;
+}
+.btn[aria-disabled="true"] svg {
+  transform: none;
+}
+.btn[aria-busy="true"][aria-disabled="true"] {
+  cursor: progress;
+  opacity: 1;
+  filter: none;
+}

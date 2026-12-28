@@ -1,0 +1,232 @@
+.logo img {
+  filter: none;
+  transition: transform 0.35s;
+}
+.logo:hover img {
+  transform: rotate(-9deg) scale(1.09);
+}
+.stop [aria-pressed="true"] .number {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 3px 10px var(--shadow-medium);
+}
+.portal0 {
+  background: var(--portal-launch);
+}
+.btn,
+.menu,
+.back {
+  --shadow-color: var(--shadow-medium);
+  position: relative;
+  isolation: isolate;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 680;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 14px -5px var(--shadow-color);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.82, 0.22, 1),
+    box-shadow 0.2s,
+    border-color 0.2s,
+    filter 0.2s;
+}
+.btn {
+  --bevel: 3px;
+  --base: var(--key-base);
+  --light: var(--key-light);
+  --side: var(--key-side);
+  --key-radius: 14px;
+  border-radius: var(--key-radius);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 240ms ease,
+    filter 240ms ease;
+  border-color: var(--key-outline);
+  overflow: hidden;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: calc(var(--key-radius) - 1px);
+  border: var(--bevel) solid;
+  border-color: var(--light) var(--key-shade) var(--base) var(--side);
+  border-bottom-width: calc(var(--bevel) + 2px);
+  transition:
+    border-width 100ms ease,
+    border-color 100ms ease;
+}
+.btn svg,
+.back svg {
+  transition: transform 0.26s;
+}
+.btn.ghost,
+.menu,
+.back {
+  --shadow-color: var(--button-soft-shadow);
+  background: var(--paper);
+  box-shadow: none;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn.ghost {
+  --bevel: 2px;
+  --base: var(--key-neutral);
+  border-color: var(--key-neutral-outline);
+  background: linear-gradient(var(--paper), var(--bg));
+}
+html:not(.night) .btn.ghost {
+  --light: var(--white);
+  --side: var(--key-light);
+  background: var(--key-pearl);
+}
+html:not(.night) .btn.ghost:not(:active)::before {
+  border-top-width: 3px;
+}
+.night .btn.ghost {
+  --light: var(--key-dark);
+  --side: var(--line);
+}
+@media (hover: hover) {
+  .btn:where(:not([aria-disabled])):hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 22px -7px var(--shadow-color);
+  }
+  .menu:hover,
+  .back:hover {
+    transform: translateY(-1px) scale(1.025);
+    box-shadow: 0 8px 20px -6px var(--shadow-color);
+  }
+  .btn:not(.ghost, [aria-disabled]):hover {
+    filter: brightness(1.045);
+  }
+  .btn:where(:not([aria-disabled])):hover svg {
+    transform: translateX(1px) scale(1.06);
+  }
+  .back:hover svg {
+    transform: translateY(-3px);
+  }
+  .stop button:hover .number {
+    scale: 1.13;
+  }
+}
+.btn:where(:not([aria-disabled])):active,
+.menu:active,
+.back:active {
+  transform: scale(0.975);
+  box-shadow: none;
+  transition-duration: 0.08s;
+}
+.btn:where(:not([aria-disabled])):active {
+  transform: translateY(2px) scale(0.99);
+}
+.btn:where(:not([aria-disabled])):active::before {
+  border-width: 3px 1px 1px;
+  border-color: var(--key-shade) var(--key-shade) var(--side);
+}
+:is(a, button):focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 5px;
+}
+.number {
+  transition:
+    transform 0.3s,
+    scale 0.25s,
+    background 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn svg,
+  .menu,
+  .back,
+  .logo img,
+  .story img,
+  .number {
+    scale: 1 !important;
+    transform: none !important;
+  }
+}
+
+.footerMain nav a:hover {
+  color: var(--accent-text);
+}
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+.invitation {
+  --dust: var(--island-dust);
+  margin-top: clamp(110px, 10vw, 175px);
+  padding: 3.6% 5%;
+  min-height: min(28vw, 446px);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.invitation h2 {
+  font-size: clamp(42px, 4.65vw, 78px);
+  font-weight: 680;
+  line-height: 1;
+}
+.invitation p {
+  max-width: 39ch;
+  font-size: 1em;
+  text-wrap: pretty;
+}
+.invitation .art {
+  width: 52%;
+  right: -1%;
+}
+.invitation .layer {
+  aspect-ratio: 1443 / 1021;
+}
+.invitation:hover img {
+  scale: 1.025;
+}
+.invitation .buttons {
+  margin-top: 1.6em;
+  gap: 12px;
+}
+.invitation .btn:first-child {
+  min-width: 12em;
+}
+@media (max-width: 1030px) {
+  .invitation .btn {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .invitation {
+    margin-top: 132px;
+    padding: 0 5% 30px;
+    gap: 16px;
+  }
+  .invitation .art {
+    margin-top: -85px;
+    width: min(106%, 410px);
+    right: auto;
+  }
+  .invitation h2 {
+    font-size: clamp(36px, 8vw, 48px);
+  }
+  .invitation .buttons {
+    justify-content: center;
+    gap: 9px;
+  }
+  .invitation .btn {
+    flex: none;
+    min-height: 46px;
+  }
+}
+@media (max-width: 440px) {
+  .invitation .buttons {
+    flex-direction: column;
+  }
+  .invitation .btn {
+    width: 100%;
+  }
+}

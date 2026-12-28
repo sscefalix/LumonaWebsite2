@@ -1,0 +1,120 @@
+@import "tailwindcss";
+:root {
+  --container: min(90%, 1480px);
+  --gap: clamp(14px, 1.45vw, 27px);
+  --pad: clamp(21px, 1.9vw, 36px);
+  --radius: clamp(24px, 2.1vw, 38px);
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+.night {
+  color-scheme: dark;
+}
+body {
+  margin: auto;
+  width: var(--container);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    clamp(15px, 1.12vw, 20px)/1.48 "Onest Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  transition:
+    background 0.3s,
+    color 0.3s;
+  padding: 28px 0 124px;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.052em;
+  line-height: 1.09;
+  font-weight: 600;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(36px, 3.8vw, 68px);
+}
+h2 {
+  font-size: clamp(30px, 2.75vw, 54px);
+}
+h3 {
+  font-size: 1.45em;
+}
+em {
+  font-style: normal;
+}
+p {
+  color: var(--muted);
+  margin: 1em 0;
+  max-width: 45ch;
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    background 0.22s,
+    transform 0.22s,
+    opacity 0.22s,
+    color 0.22s,
+    box-shadow 0.22s;
+}
+button:hover,
+a:hover {
+  transform: translateY(-2px);
+}
+button:active,
+a:active {
+  transform: scale(0.97);
+}
+.buttons,
+.btn,
+nav,
+.networks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  font-size: 1.35em;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.logo img {
+  width: 48px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+
+.btn {
+  border-radius: 100px;
+  white-space: nowrap;
+  padding: 0 21px;
+  min-height: 48px;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.94em;
+}
+.btn:hover {
+  box-shadow: 0 6px 16px var(--shadow-medium);
+}
+.ghost {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.jumper {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 14px var(--hero-shadow));
+}
+.scene .tilted-card__front,
+.prop .tilted-card__front {
+  display: none;
+}
+.tilted-card:focus-visible {
+  outline: 2px solid currentColor;
+}

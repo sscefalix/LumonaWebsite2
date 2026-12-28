@@ -1,0 +1,66 @@
+header .menu,
+.welcome .ghost {
+  --shadow-color: var(--toolbar-shadow);
+}
+.vista,
+.vista:after {
+  position: absolute;
+  inset: 0;
+}
+.vista {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius);
+  background: var(--paper);
+  z-index: -1;
+}
+.vista img {
+  position: absolute;
+  inset: 0 -1%;
+  width: 102%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.vista:after {
+  content: "";
+  background: var(--hero-overlay);
+}
+.night .vista img {
+  filter: brightness(0.63) saturate(0.8);
+}
+
+.stage {
+  width: 42%;
+  right: 4.5%;
+}
+.welcome .intro p {
+  color: var(--hero-caption);
+}
+
+@media (min-width: 701px) and (max-width: 1050px) {
+  .intro .btn {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .welcome .intro p {
+    max-width: 27ch;
+  }
+}
+@media (max-width: 700px) {
+  .welcome {
+    padding-top: 32px;
+    gap: 26px;
+  }
+  .stage {
+    width: min(82%, 350px);
+    right: 0;
+  }
+  .vista img {
+    height: 65%;
+    object-position: 72% center;
+  }
+  .vista:after {
+    background: var(--hero-mobile);
+  }
+}

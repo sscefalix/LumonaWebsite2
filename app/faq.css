@@ -1,0 +1,147 @@
+#faq {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  align-items: start;
+  gap: 5%;
+}
+.faqIntro {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 2vw, 36px);
+  padding-top: 16px;
+}
+.faqIntro h2 {
+  font-size: clamp(32px, 4vw, 64px);
+  text-align: center;
+  text-wrap: balance;
+}
+.faqArt {
+  position: relative;
+  width: min(91%, 440px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.faqBook {
+  width: 100%;
+  filter: drop-shadow(0 20px 16px var(--scene-shadow));
+  animation: bookFloat 6s ease-in-out infinite;
+}
+@keyframes bookFloat {
+  50% {
+    translate: 0 -10px;
+  }
+}
+.faqVersion {
+  position: absolute;
+  right: 0;
+  bottom: 6%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px 7px 8px;
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 650;
+  border-radius: 17px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 -2px var(--line),
+    0 10px 24px var(--shadow-medium);
+  transform: rotate(-5deg);
+}
+.faqVersion img {
+  width: 2.25em;
+}
+.questions {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+.questions article {
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.25s;
+}
+.questions article[data-open="true"] {
+  box-shadow: 0 12px 32px -14px var(--shadow-medium);
+}
+.questions h3 {
+  font-size: clamp(17px, 1.42vw, 23px);
+  letter-spacing: -0.03em;
+}
+.questions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0.85em 1.25em;
+  text-align: left;
+  border-radius: inherit;
+  line-height: 1.3;
+  transform: none;
+}
+.questions svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  background: var(--bg);
+  border-radius: 50%;
+  transition:
+    transform 0.3s ease,
+    color 0.25s;
+}
+.questions [aria-expanded="true"] svg {
+  transform: rotate(45deg);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.questions p {
+  margin: 0;
+  padding: 0 9% 1.45em clamp(21px, 1.775vw, 29px);
+  max-width: 65ch;
+  line-height: 1.6;
+}
+@media (hover: hover) {
+  .questions button[aria-expanded="false"]:hover svg {
+    transform: scale(1.09);
+    color: var(--accent-text);
+  }
+}
+@media (max-width: 840px) {
+  #faq {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .faqIntro {
+    grid-template-columns: 1fr 39%;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+  }
+  .faqIntro h2 {
+    justify-self: start;
+    text-align: left;
+    font-size: clamp(32px, 7vw, 46px);
+  }
+  .faqArt {
+    width: min(100%, 190px);
+  }
+  .faqVersion {
+    font-size: 12px;
+    bottom: 0;
+    padding: 4px 9px 4px 5px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .faqVersion img {
+    width: 21px;
+  }
+  .questions button {
+    padding: 16px;
+  }
+  .questions p {
+    padding: 0 16px 18px;
+  }
+}

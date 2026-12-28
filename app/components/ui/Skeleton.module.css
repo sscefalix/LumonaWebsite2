@@ -1,0 +1,43 @@
+.block {
+  display: block;
+  background: var(--soft);
+}
+:where(.block) {
+  width: 100%;
+  height: 1em;
+  border-radius: 0.35em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block,
+  .group {
+    position: relative;
+    overflow: hidden;
+  }
+  .block::after,
+  .group::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 25%,
+      var(--paper) 50%,
+      transparent 75%
+    );
+    opacity: 0.8;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+  .group .block::after,
+  .group .group::after {
+    content: none;
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

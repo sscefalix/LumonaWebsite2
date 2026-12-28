@@ -1,0 +1,83 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-pending] {
+    opacity: 0;
+  }
+}
+
+.stepArt {
+  width: 100%;
+  height: 100%;
+}
+.portalAction {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: pan-y pinch-zoom;
+  border-radius: inherit;
+  color: var(--white);
+}
+.portalAction:is(:hover, :active) {
+  transform: none;
+}
+.portalAction:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -5px;
+}
+.portalAction svg {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--key-dark);
+  transition:
+    transform 0.28s,
+    background 0.28s;
+}
+.portalAction:is(:hover, :focus-visible) svg {
+  transform: translateX(2px);
+  background: var(--key-side);
+}
+.portalAction:active svg {
+  transform: scale(0.92);
+}
+.progress span {
+  display: block;
+}
+.stop button::after {
+  background:
+    linear-gradient(var(--primary), var(--primary)) top / 100% 0 no-repeat,
+    var(--soft);
+  transition: background-size 0.4s ease;
+}
+.stop[data-complete="true"] button::after {
+  background-size: 100% 100%;
+}
+.stop[data-complete="true"] .number {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .questions article {
+    transition:
+      translate 0.28s,
+      box-shadow 0.28s;
+  }
+  .questions article:hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 18px -8px var(--shadow-medium);
+  }
+  .story::before {
+    transition: background-position 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .story:hover::before {
+    background-position: calc(50% + 6px) calc(50% - 5px);
+  }
+  .portal:hover .stepArt img {
+    scale: 1.04;
+  }
+  .stepArt img {
+    transition: scale 0.35s ease;
+  }
+}
