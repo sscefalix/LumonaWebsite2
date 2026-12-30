@@ -214,7 +214,3 @@ export function getShopCallbackService(): ShopCallbackService {
     () => new ShopCallbackService(getDatabase(), getSettings()),
   );
 }
-
-export function getShopCallbackConfigured(): boolean {
-  return getSettings().callbackConfigured;
-}

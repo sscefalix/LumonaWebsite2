@@ -11,12 +11,7 @@ import {
   readUserSession,
 } from "../../core/security/tokens";
 import { getVerifyService } from "../verify/verify.service";
-import type {
-  AuthSessionDto,
-  AuthUserDto,
-  DiscordMe,
-  UserRow,
-} from "./auth.types";
+import type { AuthUserDto, DiscordMe, UserRow } from "./auth.types";
 import { UserRepository } from "./user.repository";
 
 /** Пользователи, Discord-сессии и профиль авторизованного игрока. */
@@ -70,14 +65,6 @@ export class AuthService {
       minecraft: link
         ? { player: link.player, linkedAt: link.linked_at }
         : null,
-    };
-  }
-
-  sessionInfo(request: NextRequest): AuthSessionDto {
-    const user = this.userFromRequest(request);
-    return {
-      authenticated: user !== null,
-      user: user ? this.buildUserDto(user) : null,
     };
   }
 

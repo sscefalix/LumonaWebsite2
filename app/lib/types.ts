@@ -179,10 +179,6 @@ export type WikiSummary = {
   summary: string;
 };
 
-export type WikiArticle = WikiSummary & {
-  sections: { heading: string; text: string }[];
-};
-
 export type StaffRoleKey =
   "administration" | "moderators" | "developers" | "helpers";
 

@@ -205,11 +205,6 @@ export class VerifyService {
     };
     await attempt();
   }
-
-  async close(): Promise<void> {
-    await this.rpc.close();
-    this.subscribed = false;
-  }
 }
 
 export function getVerifyService(): VerifyService {

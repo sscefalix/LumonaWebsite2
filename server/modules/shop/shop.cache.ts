@@ -30,11 +30,4 @@ export class ShopCache<T> {
     this.pending = pending;
     return pending;
   }
-
-  reset(): void {
-    this.value = undefined;
-    this.hasValue = false;
-    this.expires = 0;
-    this.pending = null;
-  }
 }

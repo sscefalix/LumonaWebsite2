@@ -11,8 +11,3 @@ export function singleton<T>(key: string, factory: () => T): T {
   if (!registry.has(key)) registry.set(key, factory());
   return registry.get(key) as T;
 }
-
-export function resetSingleton(key: string): void {
-  const globalObject = globalThis as GlobalWithRegistry;
-  globalObject[REGISTRY_KEY]?.delete(key);
-}

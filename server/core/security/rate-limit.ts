@@ -38,8 +38,4 @@ export class LoginAttemptLimiter {
   clear(address: string): void {
     this.failures.delete(address);
   }
-
-  reset(): void {
-    this.failures.clear();
-  }
 }

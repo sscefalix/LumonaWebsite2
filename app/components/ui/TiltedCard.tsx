@@ -13,13 +13,6 @@ import "./TiltedCard.css";
 
 type Axis = "both" | "horizontal" | "vertical";
 
-export interface TiltedCardLayerProps {
-  depth?: number;
-  className?: string;
-  style?: CSSProperties;
-  children?: ReactNode;
-}
-
 export interface TiltedCardProps {
   imageSrc?: string;
   altText?: string;
@@ -139,20 +132,6 @@ const step = (
   }
   return !settled;
 };
-
-export const TiltedCardLayer = ({
-  depth = 20,
-  className = "",
-  style,
-  children,
-}: TiltedCardLayerProps) => (
-  <div
-    className={`tilted-card__layer ${className}`.trim()}
-    style={{ "--tc-depth": depth, ...style } as CSSProperties}
-  >
-    {children}
-  </div>
-);
 
 const TiltedCard = ({
   imageSrc,

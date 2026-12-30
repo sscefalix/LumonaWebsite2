@@ -18,7 +18,3 @@ export async function runApi(
     return apiError(500, "Internal Server Error");
   }
 }
-
-export function methodNotAllowed(): Response {
-  return apiError(405, "Method Not Allowed");
-}

@@ -48,20 +48,6 @@ export function formatDateTime(value: string | number | Date): string {
   return dateTimeFormatter.format(date);
 }
 
-export function calendarDayMoscow(value: number | Date): number {
-  const ms = value instanceof Date ? value.getTime() : value;
-  return Math.floor((ms + 3 * 3600 * 1000) / 86_400_000);
-}
-
-export function daysSince(createdAt: string): number {
-  const created = Date.parse(createdAt);
-  if (!Number.isFinite(created)) return 1;
-  return Math.max(
-    1,
-    calendarDayMoscow(Date.now()) - calendarDayMoscow(created),
-  );
-}
-
 export function formatPrice(value: number): string {
   return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value)} ₽`;
 }

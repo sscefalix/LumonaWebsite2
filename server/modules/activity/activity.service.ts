@@ -126,23 +126,6 @@ export class ActivityService {
     });
   }
 
-  activityFor(
-    discordId: string,
-    player: string,
-  ): { values: ActivityValues; goals: GoalProgress[] } {
-    const row = this.db.get<ActivityRow>(
-      "SELECT * FROM player_activity WHERE discord_id = ? AND player = ?",
-      discordId,
-      player.toLowerCase(),
-    );
-    const values = valuesFromRow(row);
-    const goals = GOALS.map((goal) => ({
-      ...goal,
-      earned: values[goal.metric] >= goal.target,
-    }));
-    return { values, goals };
-  }
-
   private goalsFor(values: ActivityValues): GoalProgress[] {
     return GOALS.map((goal) => ({
       ...goal,

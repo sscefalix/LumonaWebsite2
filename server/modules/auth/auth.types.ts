@@ -42,8 +42,3 @@ export type DiscordMe = {
   global_name?: unknown;
   avatar?: unknown;
 };
-
-export type AuthSessionDto = {
-  authenticated: boolean;
-  user: AuthUserDto | null;
-};

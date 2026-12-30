@@ -90,11 +90,4 @@ export class UserRepository {
       nickname,
     );
   }
-
-  findDiscordIdByPlayerName(player: string): string | undefined {
-    return this.db.get<{ discord_id: string }>(
-      "SELECT discord_id FROM minecraft_links WHERE lower(player) = lower(?) LIMIT 1",
-      player,
-    )?.discord_id;
-  }
 }

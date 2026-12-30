@@ -128,20 +128,6 @@ export class OnlineService {
       void this.refresh(true);
     }, ACTIVITY_POLL_INTERVAL_MS);
   }
-
-  stopTracker(): void {
-    if (this.tracker) clearInterval(this.tracker);
-    this.tracker = null;
-  }
-
-  resetCache(): void {
-    this.cache = null;
-  }
-
-  async close(): Promise<void> {
-    this.stopTracker();
-    await this.rpc.close();
-  }
 }
 
 export function getOnlineService(): OnlineService {

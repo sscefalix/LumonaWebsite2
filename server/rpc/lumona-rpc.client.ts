@@ -253,14 +253,4 @@ export class LumonaRpcClient {
       throw error;
     }
   }
-
-  async close(): Promise<void> {
-    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    this.reconnectTimer = null;
-    this.handlers.clear();
-    this.subscriber?.close();
-    this.command?.close();
-    this.subscriber = null;
-    this.command = null;
-  }
 }

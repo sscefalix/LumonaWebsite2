@@ -3,11 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSettings } from "../../config";
 import { HttpError } from "../../core/http/errors";
 import { isHttpsRequest, readJsonBody } from "../../core/http/request";
-import {
-  apiError,
-  apiResponse,
-  NO_STORE_HEADERS,
-} from "../../core/http/response";
+import { apiError, apiResponse } from "../../core/http/response";
 import {
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_MAX_AGE,
@@ -34,10 +30,6 @@ function clearCookie(response: NextResponse, name: string): void {
     httpOnly: true,
     sameSite: "lax",
   });
-}
-
-function envelope(data: unknown): Record<string, unknown> {
-  return { ok: true, status_code: 200, data };
 }
 
 export function getDiscordLogin(): Response {
@@ -141,18 +133,6 @@ export async function getDiscordCallback(
   return response;
 }
 
-export function getAuthSession(request: NextRequest): Response {
-  return apiResponse({ data: getAuthService().sessionInfo(request) });
-}
-
-export function postAuthLogout(): Response {
-  const response = NextResponse.json(envelope({ authenticated: false }), {
-    status: 200,
-  });
-  clearCookie(response, SESSION_COOKIE);
-  return response;
-}
-
 export async function putMeDescription(
   request: NextRequest,
 ): Promise<Response> {
@@ -176,5 +156,3 @@ export async function putMeDescription(
   const saved = auth.updateDescription(user.id, description);
   return apiResponse({ data: { description: saved } });
 }
-
-export { NO_STORE_HEADERS };

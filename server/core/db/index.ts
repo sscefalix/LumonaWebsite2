@@ -12,9 +12,8 @@ function initializeDatabase(db: Database): Database {
   return db;
 }
 
-export function createDatabase(path: string, initialize = true): Database {
-  const db = new Database(path);
-  return initialize ? initializeDatabase(db) : db;
+function createDatabase(path: string): Database {
+  return initializeDatabase(new Database(path));
 }
 
 /** Синглтон БД для текущих настроек; инициализируется при первом обращении. */
@@ -23,12 +22,4 @@ export function getDatabase(): Database {
   return singleton(`database:${settings.databasePath}`, () =>
     createDatabase(settings.databasePath),
   );
-}
-
-export function getDatabaseForPath(path: string): Database {
-  return singleton(`database:${path}`, () => createDatabase(path));
-}
-
-export function initializeSchema(db: Database): void {
-  db.exec(SCHEMA_SQL);
 }

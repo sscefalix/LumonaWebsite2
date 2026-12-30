@@ -453,12 +453,6 @@ export class ShopService {
       );
     }
   }
-
-  resetCaches(): void {
-    this.catalogCache.reset();
-    this.categoryCache.reset();
-    this.couponCache.reset();
-  }
 }
 
 export function getShopService(): ShopService {
