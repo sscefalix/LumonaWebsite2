@@ -24,6 +24,6 @@ export async function getWikiArticle(slug: string): Promise<Response> {
   return apiResponse({ data: await getContentService().getArticle(slug) });
 }
 
-export function getPlayer(player: string): Response {
-  return apiResponse({ data: getProfileService().publicPlayer(player) });
+export async function getPlayer(player: string): Promise<Response> {
+  return apiResponse({ data: await getProfileService().publicPlayer(player) });
 }

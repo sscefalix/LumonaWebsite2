@@ -1,5 +1,3 @@
-export const MAX_GAP_SECONDS = 45;
-
 export type GoalMetric = "minutes" | "days" | "streak";
 
 export type GoalDefinition = {

@@ -20,6 +20,7 @@ export class Settings {
   readonly discordRedirectUri: string;
   readonly frontendUrl: string;
   readonly redisUrl: string;
+  readonly statsServername: string;
   readonly moderationServername: string;
   readonly shopKey: string;
   readonly shopId: string;
@@ -53,6 +54,10 @@ export class Settings {
       `${this.frontendUrl}/api/auth/discord/callback`,
     );
     this.redisUrl = value(env, "LUMONA_REDIS_URL", "redis://localhost:6379/0");
+    this.statsServername =
+      env.LUMONA_STATS_SERVERNAME === undefined
+        ? "velocity"
+        : env.LUMONA_STATS_SERVERNAME;
     this.moderationServername =
       env.LUMONA_MODERATION_SERVERNAME === undefined
         ? "lobby"

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getActivityService } from "../../modules/activity/activity.service";
-import { getOnlineService } from "../../modules/online/online.service";
+import { getStatsService } from "../../modules/stats/stats.service";
 import { HttpError } from "../../core/http/errors";
 import {
   apiError,
@@ -19,24 +19,23 @@ import { readJsonBody } from "../../core/http/request";
 import { isRecord } from "../../core/validation";
 
 export async function getServerOnline(): Promise<Response> {
-  const data = await getOnlineService().getOnlineStatus();
-  if (!data) return apiError(503, "Сервер сейчас недоступен");
+  const data = await getStatsService().online();
   return apiResponse({ data });
 }
 
-export function getLeaderboard(): Response {
+export async function getLeaderboard(): Promise<Response> {
   return apiResponse({
-    data: getActivityService().leaderboard(),
+    data: await getActivityService().leaderboard(),
     headers: { "Cache-Control": "public, max-age=60" },
   });
 }
 
-export function getMeActivity(request: NextRequest): Response {
+export async function getMeActivity(request: NextRequest): Promise<Response> {
   const user = getAuthService().requireUser(request);
   const link = getVerifyService().getLink(user.discord_id);
   if (!link) throw new HttpError(404, "Minecraft не привязан");
   return apiResponse({
-    data: getActivityService().summaryFor(user.discord_id, link.player),
+    data: await getActivityService().summaryFor(link.player),
     headers: NO_STORE_HEADERS,
   });
 }

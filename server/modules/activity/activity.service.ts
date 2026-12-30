@@ -1,31 +1,37 @@
 import "server-only";
 import { getDatabase } from "../../core/db";
-import type { Database } from "../../core/db/database";
 import { singleton } from "../../core/globals";
+import { UserRepository } from "../auth/user.repository";
+import {
+  getStatsService,
+  type StatsPlayer,
+  type StatsService,
+} from "../stats/stats.service";
 import {
   GOALS,
-  MAX_GAP_SECONDS,
   type GoalDefinition,
   type GoalMetric,
 } from "./activity.constants";
 
-export type ActivityRow = {
-  discord_id: string;
-  player: string;
-  last_seen: number;
-  last_day: number;
-  seconds: number;
-  days: number;
-  streak: number;
-  best: number;
-};
-
 export type GoalProgress = GoalDefinition & { earned: boolean };
 
 export type ActivitySummary = {
+  player: string;
+  uuid: string;
+  server: string;
+  online: boolean;
   minutes: number;
+  playtimeSeconds: number;
   days: number;
   streak: number;
+  currentStreak: number;
+  blocksMined: number;
+  blocksPlaced: number;
+  deaths: number;
+  playerKills: number;
+  mobKills: number;
+  distanceMeters: number;
+  advancements: number;
   goals: GoalProgress[];
 };
 
@@ -45,152 +51,105 @@ export type Leaderboard = {
 
 type ActivityValues = { minutes: number; days: number; streak: number };
 
-function valuesFromRow(row: ActivityRow | undefined): ActivityValues {
-  if (!row) return { minutes: 0, days: 0, streak: 0 };
+const LEADERBOARD_FETCH_LIMIT = 100;
+
+function valuesFromStats(stats: StatsPlayer | null): ActivityValues {
+  if (!stats) return { minutes: 0, days: 0, streak: 0 };
   return {
-    minutes: Math.floor(row.seconds / 60),
-    days: row.days,
-    streak: row.best,
+    minutes: Math.floor(stats.playtimeSeconds / 60),
+    days: stats.activeDays,
+    streak: stats.bestStreak,
   };
 }
 
-const UPSERT_ACTIVITY_SQL = `
-INSERT INTO player_activity
-  (discord_id, player, last_seen, last_day, seconds, days, streak, best)
-VALUES (?, ?, ?, ?, 0, 1, 1, 1)
-ON CONFLICT(discord_id, player) DO UPDATE SET
-  last_seen = excluded.last_seen,
-  last_day = excluded.last_day,
-  seconds = player_activity.seconds + CASE
-    WHEN (excluded.last_seen - player_activity.last_seen) <= ?
-      THEN (excluded.last_seen - player_activity.last_seen)
-    ELSE 0
-  END,
-  days = player_activity.days + CASE
-    WHEN player_activity.last_day < excluded.last_day THEN 1 ELSE 0
-  END,
-  streak = CASE
-    WHEN player_activity.last_day = excluded.last_day THEN player_activity.streak
-    WHEN player_activity.last_day = excluded.last_day - 1 THEN player_activity.streak + 1
-    ELSE 1
-  END,
-  best = max(
-    player_activity.best,
-    CASE
-      WHEN player_activity.last_day = excluded.last_day THEN player_activity.streak
-      WHEN player_activity.last_day = excluded.last_day - 1 THEN player_activity.streak + 1
-      ELSE 1
-    END
-  )
-WHERE player_activity.last_seen < excluded.last_seen
-`;
+function goalsFor(values: ActivityValues): GoalProgress[] {
+  return GOALS.map((goal) => ({
+    ...goal,
+    earned: values[goal.metric] >= goal.target,
+  }));
+}
 
-/** Учёт игровой активности, достижения и рейтинг игроков. */
+function summaryFrom(
+  stats: StatsPlayer | null,
+  fallbackPlayer: string,
+): ActivitySummary {
+  const values = valuesFromStats(stats);
+  return {
+    player: stats?.player || fallbackPlayer,
+    uuid: stats?.uuid ?? "",
+    server: stats?.server ?? "",
+    online: stats?.online ?? false,
+    minutes: values.minutes,
+    playtimeSeconds: stats?.playtimeSeconds ?? 0,
+    days: values.days,
+    streak: values.streak,
+    currentStreak: stats?.streak ?? 0,
+    blocksMined: stats?.blocksMined ?? 0,
+    blocksPlaced: stats?.blocksPlaced ?? 0,
+    deaths: stats?.deaths ?? 0,
+    playerKills: stats?.playerKills ?? 0,
+    mobKills: stats?.mobKills ?? 0,
+    distanceMeters: stats?.distanceMeters ?? 0,
+    advancements: stats?.advancements ?? 0,
+    goals: goalsFor(values),
+  };
+}
+
+/** Преобразует ответы плагина LumonaStats в формат кабинета, целей и рейтингов. */
 export class ActivityService {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly stats: StatsService,
+    private readonly users: UserRepository,
+  ) {}
 
-  /** Записывает снимок онлайна для привязанных игроков (ники регистронезависимы). */
-  recordOnline(players: readonly string[], nowSeconds: number): void {
-    const names = Array.from(
-      new Set(
-        players
-          .filter((name) => typeof name === "string" && name.length > 0)
-          .map((name) => name.toLowerCase()),
-      ),
-    );
-    if (names.length === 0) return;
-
-    const placeholders = names.map(() => "?").join(", ");
-    const linked = this.db.all<{ owner: string; nickname: string }>(
-      `SELECT min(discord_id) AS owner, lower(player) AS nickname
-       FROM minecraft_links
-       WHERE lower(player) IN (${placeholders})
-       GROUP BY lower(player)
-       HAVING count(*) = 1`,
-      ...names,
-    );
-    if (linked.length === 0) return;
-
-    const day = Math.floor((nowSeconds + 3 * 3600) / 86400);
-    this.db.transaction(() => {
-      for (const row of linked) {
-        this.db.run(
-          UPSERT_ACTIVITY_SQL,
-          row.owner,
-          row.nickname,
-          nowSeconds,
-          day,
-          MAX_GAP_SECONDS,
-        );
-      }
-    });
+  async summaryFor(player: string): Promise<ActivitySummary> {
+    const stats = await this.stats.player(player);
+    return summaryFrom(stats, player);
   }
 
-  private goalsFor(values: ActivityValues): GoalProgress[] {
-    return GOALS.map((goal) => ({
-      ...goal,
-      earned: values[goal.metric] >= goal.target,
-    }));
+  async earnedGoalsFor(player: string): Promise<GoalProgress[]> {
+    const summary = await this.summaryFor(player);
+    return summary.goals.filter((goal) => goal.earned);
   }
 
-  private valuesFor(discordId: string, player: string): ActivityValues {
-    const row = this.db.get<ActivityRow>(
-      "SELECT * FROM player_activity WHERE discord_id = ? AND player = ?",
-      discordId,
-      player.toLowerCase(),
-    );
-    return valuesFromRow(row);
-  }
+  async leaderboard(limit = 10): Promise<Leaderboard> {
+    const safeLimit = Math.max(1, Math.trunc(limit));
+    const linked = this.users.linkedPlayerNames();
+    if (linked.size === 0) return { minutes: [], days: [], streak: [] };
 
-  summaryFor(discordId: string, player: string): ActivitySummary {
-    const values = this.valuesFor(discordId, player);
-    return { ...values, goals: this.goalsFor(values) };
-  }
+    const [playtime, activeDays, bestStreak] = await Promise.all([
+      this.stats.leaderboard("playtime", LEADERBOARD_FETCH_LIMIT, 0),
+      this.stats.leaderboard("active_days", LEADERBOARD_FETCH_LIMIT, 0),
+      this.stats.leaderboard("streak", LEADERBOARD_FETCH_LIMIT, 0),
+    ]);
 
-  earnedGoalsFor(discordId: string, player: string): GoalProgress[] {
-    const values = this.valuesFor(discordId, player);
-    return this.goalsFor(values).filter((goal) => goal.earned);
-  }
+    const mapRows = (
+      page: Awaited<ReturnType<StatsService["leaderboard"]>>,
+      metric: GoalMetric,
+    ): LeaderboardRow[] =>
+      page.entries
+        .filter((entry) => linked.has(entry.player.toLowerCase()))
+        .slice(0, safeLimit)
+        .map((entry, index) => ({
+          rank: index + 1,
+          player: entry.player,
+          minutes: metric === "minutes" ? Math.floor(entry.value / 60) : 0,
+          days: metric === "days" ? Math.round(entry.value) : 0,
+          streak: metric === "streak" ? Math.round(entry.value) : 0,
+        }));
 
-  leaderboard(limit = 10): Leaderboard {
-    const orderings: Record<GoalMetric, string> = {
-      minutes: "pa.seconds DESC, pa.days DESC, pa.seconds DESC, ml.player ASC",
-      days: "pa.days DESC, pa.days DESC, pa.seconds DESC, ml.player ASC",
-      streak: "pa.best DESC, pa.days DESC, pa.seconds DESC, ml.player ASC",
+    return {
+      minutes: mapRows(playtime, "minutes"),
+      days: mapRows(activeDays, "days"),
+      streak: mapRows(bestStreak, "streak"),
     };
-    const result = {} as Leaderboard;
-    for (const metric of ["minutes", "days", "streak"] as const) {
-      const rows = this.db.all<{
-        player: string;
-        seconds: number;
-        days: number;
-        best: number;
-      }>(
-        `SELECT ml.player AS player, pa.seconds AS seconds,
-                pa.days AS days, pa.best AS best
-         FROM player_activity pa
-         JOIN minecraft_links ml
-           ON ml.discord_id = pa.discord_id
-          AND lower(ml.player) = pa.player
-         ORDER BY ${orderings[metric]}
-         LIMIT ?`,
-        limit,
-      );
-      result[metric] = rows.map((row, index) => ({
-        rank: index + 1,
-        player: row.player,
-        minutes: Math.floor(row.seconds / 60),
-        days: row.days,
-        streak: row.best,
-      }));
-    }
-    return result;
   }
 }
 
 export function getActivityService(): ActivityService {
   return singleton(
     "service:activity",
-    () => new ActivityService(getDatabase()),
+    () =>
+      new ActivityService(getStatsService(), new UserRepository(getDatabase())),
   );
 }

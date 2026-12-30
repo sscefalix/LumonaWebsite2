@@ -250,6 +250,8 @@ export function OnlineCard() {
             kind: "online",
             data: {
               count: data.count,
+              max: data.max ?? 0,
+              servers: data.servers ?? [],
               players:
                 previousPlayers.length > 0
                   ? preserveSlots(previousPlayers, nextPlayers)

@@ -56,6 +56,27 @@
 .weekPicker button:enabled:hover {
   color: var(--accent-text);
 }
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.statTile {
+  display: grid;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: var(--bg);
+}
+.statTile small {
+  font-size: 12px;
+}
+.statTile strong {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
 .hoursTotal {
   font-size: 36px;
   font-weight: 720;

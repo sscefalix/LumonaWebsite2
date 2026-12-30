@@ -8,6 +8,9 @@ import { skinStyle } from "../../utils/skin";
 import {
   avatarUrlForPlayer,
   formatDateLong,
+  formatMinutes,
+  formatNumber,
+  pluralizeDays,
   skinUrlForPlayer,
 } from "../../lib/format";
 import { getSettings } from "../../../server/config";
@@ -20,7 +23,7 @@ type Props = { params: Promise<{ player: string }> };
 
 export const dynamic = "force-dynamic";
 
-function loadProfile(raw: string): PublicPlayer | null {
+async function loadProfile(raw: string): Promise<PublicPlayer | null> {
   let nickname = raw;
   try {
     nickname = decodeURIComponent(raw);
@@ -28,7 +31,7 @@ function loadProfile(raw: string): PublicPlayer | null {
     // Оставляем исходный сегмент.
   }
   try {
-    return getProfileService().publicPlayer(nickname);
+    return await getProfileService().publicPlayer(nickname);
   } catch {
     return null;
   }
@@ -36,7 +39,7 @@ function loadProfile(raw: string): PublicPlayer | null {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { player } = await params;
-  const profile = loadProfile(player);
+  const profile = await loadProfile(player);
   return {
     title: `${profile?.player ?? "Профиль игрока"} — Lumona SMP`,
     robots: { index: false },
@@ -52,7 +55,7 @@ function goalDescription(metric: string, target: number): string {
 
 export default async function PlayerPage({ params }: Props) {
   const { player } = await params;
-  const profile = loadProfile(player);
+  const profile = await loadProfile(player);
   if (!profile) notFound();
 
   const user = await getCurrentAuthUser();
@@ -90,6 +93,13 @@ export default async function PlayerPage({ params }: Props) {
                 <span className="playerBadge">
                   <Trophy size={14} /> Достижений: {profile.achievements.length}
                 </span>
+                {profile.stats && (
+                  <span className="playerBadge">
+                    {profile.stats.online
+                      ? `В сети${profile.stats.server ? ` · ${profile.stats.server}` : ""}`
+                      : "Не в сети"}
+                  </span>
+                )}
               </div>
             </div>
             <CopyButton
@@ -100,12 +110,65 @@ export default async function PlayerPage({ params }: Props) {
           </div>
         </section>
 
+        <section className="playerCard">
+          <h2>Статистика</h2>
+          {profile.stats ? (
+            <div className="playerStatsGrid">
+              <div className="playerStat">
+                <small>Время в игре</small>
+                <strong>{formatMinutes(profile.stats.minutes)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Активные дни</small>
+                <strong>{pluralizeDays(profile.stats.days)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Лучшая серия</small>
+                <strong>{pluralizeDays(profile.stats.bestStreak)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Убито игроков</small>
+                <strong>{formatNumber(profile.stats.playerKills)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Смертей</small>
+                <strong>{formatNumber(profile.stats.deaths)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Убито мобов</small>
+                <strong>{formatNumber(profile.stats.mobKills)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Сломано блоков</small>
+                <strong>{formatNumber(profile.stats.blocksMined)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Поставлено блоков</small>
+                <strong>{formatNumber(profile.stats.blocksPlaced)}</strong>
+              </div>
+              <div className="playerStat">
+                <small>Пройдено</small>
+                <strong>
+                  {formatNumber(profile.stats.distanceMeters, 1)} м
+                </strong>
+              </div>
+              <div className="playerStat">
+                <small>Достижений</small>
+                <strong>{formatNumber(profile.stats.advancements)}</strong>
+              </div>
+            </div>
+          ) : (
+            <p>Статистика временно недоступна.</p>
+          )}
+        </section>
+
         <div className="playerBody">
           <section className="playerCard">
             <h2>Достижения</h2>
-            {!profile.achievements.length && (
+            {profile.stats && !profile.achievements.length && (
               <p>У игрока пока нет полученных достижений.</p>
             )}
+            {!profile.stats && <p>Достижения временно недоступны.</p>}
             <div className="playerAchievements">
               {profile.achievements.map((achievement) => (
                 <div className="playerAchievement" key={achievement.id}>

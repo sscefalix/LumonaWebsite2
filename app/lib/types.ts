@@ -27,9 +27,22 @@ export type ActivityGoal = {
 };
 
 export type ActivitySummary = {
+  player: string;
+  uuid: string;
+  server: string;
+  online: boolean;
   minutes: number;
+  playtimeSeconds: number;
   days: number;
   streak: number;
+  currentStreak: number;
+  blocksMined: number;
+  blocksPlaced: number;
+  deaths: number;
+  playerKills: number;
+  mobKills: number;
+  distanceMeters: number;
+  advancements: number;
   goals: ActivityGoal[];
 };
 
@@ -192,11 +205,28 @@ export type StaffMember = {
   description: string;
 };
 
+export type PublicPlayerStats = {
+  online: boolean;
+  server: string;
+  minutes: number;
+  days: number;
+  bestStreak: number;
+  currentStreak: number;
+  blocksMined: number;
+  blocksPlaced: number;
+  deaths: number;
+  playerKills: number;
+  mobKills: number;
+  distanceMeters: number;
+  advancements: number;
+};
+
 export type PublicPlayer = {
   player: string;
   achievements: ActivityGoal[];
   createdAt: string;
   isSponsor: boolean;
+  stats: PublicPlayerStats | null;
 };
 
 export type VerifyState = {
@@ -211,5 +241,7 @@ export type OnlinePlayer = {
 
 export type ServerOnline = {
   count: number;
+  max: number;
   players: OnlinePlayer[];
+  servers: { name: string; count: number }[];
 };

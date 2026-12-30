@@ -87,18 +87,6 @@ CREATE TABLE IF NOT EXISTS bank_operations (
   to_party VARCHAR
 );
 
-CREATE TABLE IF NOT EXISTS player_activity (
-  discord_id VARCHAR(32) NOT NULL,
-  player VARCHAR(64) NOT NULL,
-  last_seen INTEGER NOT NULL,
-  last_day INTEGER NOT NULL,
-  seconds INTEGER NOT NULL,
-  days INTEGER NOT NULL,
-  streak INTEGER NOT NULL,
-  best INTEGER NOT NULL,
-  PRIMARY KEY (discord_id, player)
-);
-
 CREATE TABLE IF NOT EXISTS minecraft_links (
   discord_id VARCHAR(32) NOT NULL PRIMARY KEY,
   minecraft_uuid VARCHAR(36) NOT NULL DEFAULT '',

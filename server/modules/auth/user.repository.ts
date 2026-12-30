@@ -90,4 +90,11 @@ export class UserRepository {
       nickname,
     );
   }
+
+  linkedPlayerNames(): Set<string> {
+    const rows = this.db.all<{ player: string }>(
+      "SELECT lower(player) AS player FROM minecraft_links",
+    );
+    return new Set(rows.map((row) => row.player));
+  }
 }
