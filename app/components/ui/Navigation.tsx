@@ -1,12 +1,20 @@
 "use client";
 import { motion } from "framer-motion";
 import { useId } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { links, sectionIds } from "../../content";
 
+const PAGES = [
+  { href: "/wiki", label: "Вики" },
+  { href: "/staff", label: "Состав" },
+  { href: "/shop", label: "Магазин" },
+] as const;
+
 export function Nav({ active }: { active?: string }) {
   const glassId = useId();
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   return (
     <nav aria-label={active ? "Основная навигация" : "Навигация в подвале"}>
@@ -20,6 +28,20 @@ export function Nav({ active }: { active?: string }) {
           {links[id]}
         </a>
       ))}
+      {PAGES.map((page) => {
+        const current =
+          pathname === page.href || pathname.startsWith(`${page.href}/`);
+        return (
+          <Link
+            key={page.href}
+            href={page.href}
+            aria-current={current ? "page" : undefined}
+          >
+            {current && <ActiveGlass id={glassId} />}
+            {page.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

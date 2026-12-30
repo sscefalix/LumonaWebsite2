@@ -1,7 +1,7 @@
 "use client";
 import { motion, useTransform } from "framer-motion";
 import { useParallax } from "../hooks/useParallax";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 function useDepth() {
   const { handlers, x, y, reduce } = useParallax(13, 10, 145, 20);
@@ -15,6 +15,7 @@ function useDepth() {
     reduce,
   };
 }
+
 export function DepthCard({
   image,
   children,
@@ -27,6 +28,7 @@ export function DepthCard({
   const { handlers, style, x, y, reduce } = useDepth();
   return (
     <motion.button
+      type="button"
       className="depthCard"
       {...handlers}
       style={style}
@@ -35,21 +37,28 @@ export function DepthCard({
     >
       {children}
       <motion.span aria-hidden style={{ x, y, z: 22 }}>
-        <img src={"/" + image + ".webp"} alt="" draggable={false} />
+        <img src={`/${image}.webp`} alt="" draggable={false} />
       </motion.span>
     </motion.button>
   );
 }
+
 export function CardTilt({
   children,
   className,
+  style,
 }: {
   children: ReactNode;
-  className: string;
+  className?: string;
+  style?: CSSProperties;
 }) {
-  const { handlers, style } = useDepth();
+  const { handlers, style: tiltStyle } = useDepth();
   return (
-    <motion.div {...handlers} style={style} className={className}>
+    <motion.div
+      {...handlers}
+      style={{ ...tiltStyle, ...style }}
+      className={className}
+    >
       {children}
     </motion.div>
   );

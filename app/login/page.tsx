@@ -5,27 +5,37 @@ import { FaDiscord } from "react-icons/fa";
 import { Button } from "../components/ui/Button";
 import { Logo } from "../components/ui/Logo";
 import { ThemeToggle } from "../components/ui/ThemeToggle";
-import { currentPlayer } from "./session";
-import { login, preview } from "./actions";
+import { getCurrentAuthUser } from "../../server/modules/auth/current-user";
 import { LoginPanel } from "./LoginPanel";
 import "./login.css";
 
 export const metadata: Metadata = {
-  title: "Личный кабинет — Lumona",
+  title: "Вход — Lumona SMP",
   robots: { index: false },
 };
 
-const ERROR_MESSAGES: Record<string, string> = {
-  config: "Вход через Discord пока не настроен.",
-  discord: "Вход не завершён. Попробуй ещё раз.",
-};
+function errorMessage(error: string | string[] | undefined): string | null {
+  const code = Array.isArray(error) ? error[0] : error;
+  if (!code) return null;
+  if (code === "join-failed") {
+    return "Discord не смог автоматически добавить тебя на сервер Lumona. Попробуй войти ещё раз или напиши администратору.";
+  }
+  if (code === "access_denied") {
+    return "Ты отменил доступ в окне Discord. Попробуй ещё раз.";
+  }
+  return "Не удалось подтвердить вход через Discord. Попробуй ещё раз.";
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string | string[] }>;
 }) {
-  if (await currentPlayer()) redirect("/account");
+  const user = await getCurrentAuthUser();
+  if (user) redirect(user.linked ? "/account" : "/verify");
   const { error } = await searchParams;
+  const message = errorMessage(error);
+
   return (
     <main className="loginPage">
       <div className="loginNav">
@@ -41,25 +51,21 @@ export default async function LoginPage({
           <h1>
             Вход в <em>Lumona</em>
           </h1>
-          <p>Используй аккаунт Discord, чтобы войти в личный кабинет игрока.</p>
-          <form action={login}>
-            <Button
-              fullWidth
-              size="lg"
-              type="submit"
-              startIcon={<FaDiscord size={25} />}
-            >
-              Войти через Discord
-            </Button>
-          </form>
-          <form action={preview} className="mt-3">
-            <Button fullWidth variant="secondary" type="submit">
-              Открыть демо-кабинет
-            </Button>
-          </form>
-          {error && (
-            <p role="alert">
-              {ERROR_MESSAGES[error] ?? "Вход не завершён. Попробуй ещё раз."}
+          <p>
+            Используй аккаунт Discord, чтобы войти в личный кабинет игрока.
+            Пароль на сайте не нужен.
+          </p>
+          <Button
+            fullWidth
+            size="lg"
+            href="/api/auth/discord/login"
+            startIcon={<FaDiscord size={25} />}
+          >
+            Войти через Discord
+          </Button>
+          {message && (
+            <p role="alert" className="loginError">
+              {message}
             </p>
           )}
         </div>

@@ -1,34 +1,36 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Check, Pencil } from "lucide-react";
 import { Button } from "../components/ui/Button";
-import { INITIAL_STATUS } from "./profile";
+import { apiErrorMessage, apiSend } from "../lib/api";
 
-export function Status({ storageKey }: { storageKey: string }) {
-  const [status, setStatus] = useState(INITIAL_STATUS);
+export function Status({ initialDescription }: { initialDescription: string }) {
+  const [description, setDescription] = useState(initialDescription);
   const [editing, setEditing] = useState(false);
-  const [warning, setWarning] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    try {
-      setStatus(localStorage.getItem(storageKey) || INITIAL_STATUS);
-    } catch {
-      setWarning(true);
-    }
-  }, [storageKey]);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value =
-      String(new FormData(event.currentTarget).get("status") ?? "").trim() ||
-      INITIAL_STATUS;
+    if (saving) return;
+    const value = String(new FormData(event.currentTarget).get("status") ?? "")
+      .trim()
+      .slice(0, 70);
+    setSaving(true);
+    setError("");
     try {
-      localStorage.setItem(storageKey, value);
-    } catch {
-      setWarning(true);
+      const result = await apiSend<{ description: string }>(
+        "/api/me/description",
+        "PUT",
+        { description: value },
+      );
+      setDescription(result.description);
+      setEditing(false);
+    } catch (submitError) {
+      setError(apiErrorMessage(submitError));
+    } finally {
+      setSaving(false);
     }
-    setStatus(value);
-    setEditing(false);
   }
 
   if (!editing) {
@@ -36,10 +38,13 @@ export function Status({ storageKey }: { storageKey: string }) {
       <button
         type="button"
         className="profileStatus"
-        aria-label={`Изменить статус: ${status}`}
-        onClick={() => setEditing(true)}
+        aria-label={`Изменить статус: ${description || "Пусто"}`}
+        onClick={() => {
+          setError("");
+          setEditing(true);
+        }}
       >
-        {status}
+        {description || "Добавить статус"}
         <Pencil size={15} />
       </button>
     );
@@ -51,17 +56,26 @@ export function Status({ storageKey }: { storageKey: string }) {
         autoFocus
         aria-label="Статус игрока"
         name="status"
-        defaultValue={status}
-        maxLength={54}
+        defaultValue={description}
+        maxLength={70}
         onKeyDown={(event) => {
           if (event.key === "Escape") setEditing(false);
         }}
       />
-      <Button type="submit" iconOnly aria-label="Сохранить статус">
+      <Button
+        type="submit"
+        iconOnly
+        aria-label="Сохранить статус"
+        loading={saving}
+      >
         <Check size={18} />
       </Button>
       <small>
-        {warning ? "Сохранение недоступно" : "Сохраняется на этом устройстве"}
+        {error ? (
+          <span role="alert">{error}</span>
+        ) : (
+          "Сохраняется в профиле Lumona"
+        )}
       </small>
     </form>
   );

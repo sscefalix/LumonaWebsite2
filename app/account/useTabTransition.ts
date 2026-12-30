@@ -1,6 +1,7 @@
+import type { Section } from "./profile";
 import { useLayoutEffect, useRef, useState } from "react";
 
-export function useTabTransition(selected: number) {
+export function useTabTransition(selected: Section) {
   const [tab, display] = useState(selected);
   const body = useRef<HTMLDivElement>(null);
   const previousHeight = useRef<number | null>(null);

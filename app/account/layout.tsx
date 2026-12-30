@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { currentPlayer, previewEnabled } from "../login/session";
 import { Header } from "../components/sections/Header";
 import { MotionProvider } from "../components/ui/MotionProvider";
+import { skinUrlForPlayer } from "../lib/format";
+import { getCurrentAuthUser } from "../../server/modules/auth/current-user";
 import { Dashboard } from "./Dashboard";
 import "./account.css";
+import "./panel.css";
 
 export const metadata: Metadata = {
-  title: "Личный кабинет — Lumona",
+  title: "Личный кабинет — Lumona SMP",
   robots: { index: false },
 };
 
@@ -17,19 +19,16 @@ export default async function AccountLayout({
 }: {
   children: ReactNode;
 }) {
-  const player = await currentPlayer();
-  if (!player && !(await previewEnabled())) redirect("/login");
+  const user = await getCurrentAuthUser();
+  if (!user) redirect("/login");
+  if (!user.linked || !user.minecraft) redirect("/verify");
+  const player = user.minecraft.player;
 
   return (
     <MotionProvider>
-      <Header signedIn />
+      <Header skin={skinUrlForPlayer(player)} />
       <main className="accountPage">
-        <Dashboard
-          name={player?.name ?? "Lumi"}
-          profileKey={player?.id ?? "demo"}
-        >
-          {children}
-        </Dashboard>
+        <Dashboard user={user}>{children}</Dashboard>
       </main>
     </MotionProvider>
   );

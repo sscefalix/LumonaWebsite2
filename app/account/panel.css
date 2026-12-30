@@ -1,0 +1,25 @@
+.refreshButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.refreshButton:disabled svg {
+  animation: spinRefresh 1s linear infinite;
+}
+@keyframes spinRefresh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loginError {
+  margin: 10px 0 0;
+  color: var(--rose);
+  font-size: 14px;
+  text-align: center;
+}
+

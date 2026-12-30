@@ -1,0 +1,156 @@
+.uiSelect {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.uiSelect .uiSelectTrigger,
+.uiSelectItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17px;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 0 12px;
+  min-height: 52px;
+}
+.uiSelect .uiSelectTrigger {
+  width: 100%;
+  background: var(--tile, var(--soft));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 3px var(--shadow-light);
+  transform: none;
+}
+.uiSelect .uiSelectTrigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.uiSelect .uiSelectTrigger:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
+}
+.uiSelectTrigger > svg {
+  color: var(--muted);
+}
+.uiSelectTrigger[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+.uiSelectValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uiSelectList {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px var(--deck-light, transparent),
+    0 4px var(--deck-edge, transparent),
+    0 16px 38px #0004;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transform-origin: top;
+  opacity: 0;
+  scale: 0.98 0.93;
+  pointer-events: none;
+}
+.uiSelectList[data-up="true"] {
+  transform-origin: bottom;
+}
+.uiSelectList:popover-open {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+.uiSelectItem {
+  cursor: pointer;
+  padding: 7px;
+  min-height: 56px;
+  border-radius: 12px;
+}
+.uiSelectItem[data-current="true"] {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.uiSelectItem[aria-selected="true"] > svg {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uiSelectList {
+    transition:
+      opacity 0.17s,
+      scale 0.23s cubic-bezier(0.18, 0.8, 0.2, 1),
+      display 0.23s allow-discrete,
+      overlay 0.23s allow-discrete;
+  }
+  @starting-style {
+    .uiSelectList:popover-open {
+      opacity: 0;
+      scale: 0.98 0.93;
+    }
+  }
+  .uiSelectTrigger > svg {
+    transition: rotate 0.24s;
+  }
+  .uiSelectItem {
+    transition: background 0.16s;
+  }
+  .uiSelectTrigger .uiSelectValue {
+    animation: selectValueIn 0.25s ease-out;
+  }
+  @keyframes selectValueIn {
+    from {
+      opacity: 0.5;
+      translate: 0 3px;
+    }
+  }
+}
+
+.uiSelect:is([data-variant="compact"], [data-variant="pill"]) .uiSelectValue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.3;
+}
+.uiSelect:is([data-variant="compact"], [data-variant="pill"])
+  .uiSelectValue
+  svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.uiSelect:not([data-variant="field"]) .uiSelectItem {
+  min-height: 40px;
+  padding-inline: 9px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.uiSelect[data-variant="compact"] .uiSelectTrigger {
+  min-height: 38px;
+  font-size: 13px;
+  border-radius: 12px;
+  background: var(--soft);
+  box-shadow: none;
+  padding-inline: 11px;
+}
+.uiSelect[data-variant="pill"] .uiSelectTrigger {
+  min-height: 44px;
+  background: var(--paper);
+  border-radius: 100px;
+  padding-inline: 16px;
+  box-shadow: none;
+}
+.uiSelect[data-variant="pill"] .uiSelectItem {
+  font-size: 14px;
+}
+.uiSelect:not([data-variant="field"]) .uiSelectItem[aria-selected="true"] {
+  font-weight: 740;
+}

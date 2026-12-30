@@ -172,10 +172,6 @@
     .profileLinks > div,
     .lookOptions,
     .lookOptions button,
-    .bankActions,
-    .bankChoice,
-    .bankRow,
-    .bankPlastic button,
     .accountRow > small
   ) {
   display: flex;
@@ -204,24 +200,52 @@
   position: sticky;
   top: 108px;
 }
-.sideUser {
-  padding: 5px 10px 20px;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
+.profileSide .sideUser {
+  flex: none;
+  gap: 14px;
+  padding: 17px 14px 17px 18px;
+  border-radius: 20px;
+  background: var(--deck-surface);
+  border: 1px solid var(--edge);
+  box-shadow: var(--deck-shadow);
+}
+.sideUser > div {
+  flex: 1;
+  min-width: 0;
+}
+.sideUser small {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.sideUser :is(.skinHead, .profileAvatar) {
+  flex: none;
+}
+.sideArrow {
+  flex: none;
+  color: var(--muted);
+  transition:
+    translate 0.25s,
+    color 0.25s;
+}
+.sideUser:is(:hover, :focus-within) .sideArrow {
+  translate: 3px 0;
+  color: var(--ink);
 }
 .sideUser strong {
-  font-size: 17px;
+  display: block;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
+
 .accountPage .profileAvatar {
   width: 44px;
   aspect-ratio: 1;
   object-fit: contain;
 }
-.tabList {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-.tabList a,
 .profileSide form button {
   width: 100%;
   padding: 14px 16px;
@@ -235,8 +259,7 @@
     color 0.22s;
 }
 .profileSide form button:hover,
-.lookOptions button:hover,
-.bankChoice:hover {
+.lookOptions button:hover {
   background: var(--tile);
 }
 
@@ -263,9 +286,7 @@
 }
 .tabPane
   > :is(section, .profileStatus, .profileEditor, .badgePanel, .profileLinks),
-.quickStats button,
-.bankGrid section,
-.bankHero {
+.quickStats button {
   background: var(--paper);
   border-radius: 20px;
   padding: var(--pad);
@@ -308,7 +329,7 @@
 .fullSkin i {
   position: absolute;
   image-rendering: pixelated;
-  background-image: url(/demo-skin.png), url(/demo-skin.png);
+  background-image: url(/images/default-skin.png), url(/images/default-skin.png);
   background-repeat: no-repeat;
 }
 .profileCover:hover .fullSkin {
@@ -396,8 +417,7 @@
 .accountPage .quickStats small {
   gap: 7px;
 }
-.quickStats svg,
-.bankRow svg {
+.quickStats svg {
   color: var(--accent-text);
 }
 .quickStats strong {
@@ -456,173 +476,8 @@
   color: var(--accent-text);
   background: var(--tile);
 }
-.bankHero,
-.bankGrid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: 41% 1fr;
-  align-items: start;
-}
-.bankHero {
-  grid-template-columns: 1.25fr 1fr;
-  align-items: center;
-  background: linear-gradient(165deg, var(--soft), var(--paper));
-  padding: clamp(22px, 2vw, 34px);
-  border: 1px solid var(--line);
-}
-.bankHero strong {
-  font-size: clamp(44px, 4vw, 64px);
-  letter-spacing: -0.06em;
-  display: block;
-}
-.bankHero em {
-  color: var(--peach);
-  font-size: 0.64em;
-}
-.bankActions {
-  margin-top: 22px;
-  flex-wrap: wrap;
-}
-.bankPlastic {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  aspect-ratio: 1.8;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 6%;
-  color: var(--white);
-  box-shadow: 0 12px 26px var(--shadow-medium);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-size: 13px;
-}
-.bankPlastic .winter {
-  mask-image: linear-gradient(90deg, transparent 15%, black);
-  opacity: 0.84;
-  bottom: auto;
-  height: 85%;
-  mask-composite: intersect;
-}
-.bankPlastic:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(transparent 25%, var(--plastic) 84%);
-}
-.bankPlastic i {
-  width: 12%;
-  aspect-ratio: 1.33;
-  background: linear-gradient(135deg, #fff, #a4b1c6, #fff);
-  border-radius: 5px;
-}
-.bankPlastic button {
-  font-size: 21px;
-  font-weight: 740;
-  width: fit-content;
-}
-.bankPlastic .accountRow {
-  overflow: hidden;
-  white-space: nowrap;
-  flex-wrap: nowrap;
-}
-.plastic0 {
-  --plastic: #172031;
-}
-.plastic1 {
-  --plastic: #452d54;
-}
-.plastic2 {
-  --plastic: #743d50;
-}
-.plastic3 {
-  --plastic: #765518;
-}
-.bankPlastic,
-.bankChoice i {
-  background:
-    radial-gradient(ellipse at 70% 0%, var(--glass-rim), transparent 65%),
-    var(--plastic);
-}
-.bankChoice,
-.bankRow {
-  width: 100%;
-  text-align: left;
-  padding: 14px 10px;
-  margin-top: 8px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  font-size: 14px;
-}
-.bankChoice i {
-  width: 42px;
-  height: 27px;
-  border-radius: 6px;
-  flex: none;
-}
-.bankChoice[aria-pressed="true"] {
-  border-color: var(--line);
-  background: var(--tile);
-}
-.bankChoice b,
-.bankRow b {
-  margin-left: auto;
-  white-space: nowrap;
-}
-.bankRow {
-  padding-inline: 0;
-  overflow-wrap: anywhere;
-}
-.bankRow svg {
-  flex: none;
-}
-.accountPage select,
-.transfer input {
-  border: 1px solid var(--line);
-  padding: 9px;
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 14px;
-}
-.transfer {
-  margin: auto;
-  background: var(--paper);
-  color: var(--ink);
-  width: min(92%, 420px);
-  border-radius: 22px;
-  padding: 24px;
-}
-.transfer::backdrop {
-  background: var(--shadow-deep);
-  backdrop-filter: blur(6px);
-}
-.transfer form,
-.transfer label {
-  display: grid;
-  gap: 14px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bankPlastic {
-    animation: deskIn 0.35s ease-out backwards;
-  }
-  @keyframes deskIn {
-    from {
-      opacity: 0;
-      translate: 0 9px;
-    }
-  }
-}
+
 @media (max-width: 1110px) {
-  .bankHero,
-  .bankGrid {
-    grid-template-columns: 1fr;
-  }
-  .bankPlastic {
-    width: min(100%, 400px);
-  }
   .quickStats {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -720,22 +575,6 @@
   .accountPage .accountRow {
     gap: 6px;
   }
-  .bankHero {
-    padding: 14px;
-  }
-  .bankPlastic {
-    font-size: 11px;
-  }
-  .bankPlastic button {
-    font-size: 17px;
-  }
-  .accountPage .bankActions {
-    gap: 6px;
-  }
-  .bankActions .btn {
-    padding-inline: 8px;
-    font-size: 12px;
-  }
   .goal img {
     width: 42px;
   }
@@ -798,56 +637,6 @@
     width: 44px;
   }
 }
-.bankGrid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.bankGrid section:first-child {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.bankGrid section:first-child .accountRow {
-  grid-column: 1/-1;
-}
-.bankGrid .bankChoice {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 10px;
-  background: var(--tile);
-  padding: 14px;
-}
-.bankGrid .bankChoice[aria-pressed="true"] {
-  border-color: var(--accent-text);
-}
-.bankGrid .bankChoice b {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 21px;
-}
-.bankGrid .bankChoice:hover {
-  translate: 0 -2px;
-}
-.bankGrid .bankChoice i {
-  width: 30px;
-  height: 20px;
-}
-@media (max-width: 1149px) {
-  .bankGrid section:first-child {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 620px) {
-  .bankGrid .bankChoice {
-    display: flex;
-    align-items: start;
-    flex-direction: column;
-    padding: 10px;
-    gap: 5px;
-    font-size: 13px;
-  }
-}
-
 .accountBody {
   min-width: 0;
   align-self: start;
@@ -908,7 +697,6 @@
 }
 .depthCard:before,
 .badgePanel:before,
-.bankHero:before,
 .accountCard:before {
   content: "";
   position: absolute;
@@ -920,7 +708,7 @@
   opacity: 0.33;
   mask-image: linear-gradient(110deg, transparent 20%, black);
 }
-.accountPage :is(.badgePanel, .bankHero, .accountCard) {
+.accountPage :is(.badgePanel, .accountCard) {
   isolation: isolate;
   position: relative;
   border-radius: var(--radius);
@@ -995,64 +783,12 @@
 }
 
 .profileSide .tabList {
-  padding: 9px;
-  background: color-mix(in srgb, var(--paper) 68%, transparent);
-  border: 1px solid var(--edge);
-  border-radius: 24px;
-  margin-top: 16px;
-  box-shadow: var(--shadow);
-  scrollbar-width: none;
-}
-.profileSide .tabList a {
-  isolation: isolate;
-  position: relative;
-  padding: 11px 12px;
-  border-radius: 15px;
-  gap: 14px;
-  font-size: 16px;
-  transition: color 0.25s;
-}
-.profileSide .tabList a:is(:hover, [aria-current]) {
-  color: var(--ink);
-}
-.profileSide .navGlass {
-  background: var(--nav-glass), var(--tile);
-}
-.menuItemArt {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  background: url(/profile-icons.webp) 0 0/300% 200% no-repeat;
-  filter: drop-shadow(0 3px 2px var(--shadow-medium));
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.35);
-}
-.tabList a:nth-child(2) .menuItemArt {
-  background-position: 50% 0;
-}
-.tabList a:nth-child(3) .menuItemArt {
-  background-position: 100% 0;
-}
-.tabList a:nth-child(4) .menuItemArt {
-  background-position: 0 100%;
-}
-.tabList a:nth-child(5) .menuItemArt {
-  background-position: 50% 100%;
+  margin: 22px 0 14px;
 }
 .profileSide form .menuItemArt {
   background-position: 100% 100%;
   width: 30px;
   height: 30px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .profileSide a[aria-current] .menuItemArt {
-    transform: scale(1.09);
-  }
-  .profileSide :is(a, button):is(:hover, :focus-visible) .menuItemArt {
-    transform: translateY(-3px) rotate(-7deg) scale(1.14);
-  }
-  .profileSide :is(a, button):active .menuItemArt {
-    transform: scale(0.94);
-  }
 }
 @media (max-width: 930px) {
   .profileSide .tabList {
@@ -1068,7 +804,7 @@
     gap: 8px;
     border-radius: 13px;
   }
-  .menuItemArt {
+  .tabList .menuItemArt {
     width: 28px;
     height: 28px;
   }
@@ -1091,7 +827,7 @@
   .accountBody .tabPane > :nth-child(n + 5) {
     animation-delay: 168ms;
   }
-  .accountBody .tabPane > :focus-within {
+  .accountBody .tabPane:not(.wallet) > :focus-within {
     animation: none;
   }
   @keyframes paneArrival {
@@ -1105,3 +841,4 @@
     }
   }
 }
+

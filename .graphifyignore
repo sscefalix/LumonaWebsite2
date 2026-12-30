@@ -1,0 +1,16 @@
+.env*
+.data/
+.qa/
+.git/
+.next/
+node_modules/
+logs/
+graphify-out/
+public/
+*.tsbuildinfo
+next-env.d.ts
+package-lock.json
+*.sqlite*
+*.db
+*.pem
+*.key

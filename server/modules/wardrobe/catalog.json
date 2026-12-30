@@ -1,0 +1,142 @@
+[
+  {
+    "id": "santa_hat",
+    "slot": "hat",
+    "name": "Шапка Деда Мороза",
+    "description": "Праздничная красная шапка с пушистой белой опушкой.",
+    "rarity": "common"
+  },
+  {
+    "id": "bunny_ears",
+    "slot": "hat",
+    "name": "Заячьи ушки",
+    "description": "Мягкие белые ушки, которые покачиваются при движении.",
+    "rarity": "common"
+  },
+  {
+    "id": "cat_ears",
+    "slot": "hat",
+    "name": "Кошачьи ушки",
+    "description": "Тёмные кошачьи ушки с розовой серединкой и редким подёргиванием.",
+    "rarity": "uncommon"
+  },
+  {
+    "id": "halo",
+    "slot": "hat",
+    "name": "Золотой нимб",
+    "description": "Сияющее золотое кольцо, парящее над головой.",
+    "rarity": "exclusive"
+  },
+  {
+    "id": "crown",
+    "slot": "hat",
+    "name": "Королевская корона",
+    "description": "Золотая корона, украшенная рубинами и сапфирами.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "star_hat",
+    "slot": "hat",
+    "name": "Шляпа звездочёта",
+    "description": "Широкие поля, золотая пряжка и звёзды на ночном бархате.",
+    "rarity": "epic"
+  },
+  {
+    "id": "fox_hood",
+    "slot": "hat",
+    "name": "Лисий капюшон",
+    "description": "Рыжий капюшон с белыми щёчками и чёрными кончиками ушей.",
+    "rarity": "rare"
+  },
+  {
+    "id": "sprout",
+    "slot": "hat",
+    "name": "Цветущий росток",
+    "description": "Маленький цветок покачивается в такт шагам.",
+    "rarity": "uncommon"
+  },
+  {
+    "id": "red_panda",
+    "slot": "pet",
+    "name": "Красная панда",
+    "description": "Бежит рядом и помахивает полосатым хвостом.",
+    "rarity": "epic"
+  },
+  {
+    "id": "moon_moth",
+    "slot": "pet",
+    "name": "Лунный мотылёк",
+    "description": "Кружит у плеча и светится в темноте.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "tuxedo_cat",
+    "slot": "pet",
+    "name": "Кот в смокинге",
+    "description": "Зелёные глаза, белые носочки и хвост крючком.",
+    "rarity": "rare"
+  },
+  {
+    "id": "shades",
+    "slot": "accessory",
+    "name": "Тёмные очки",
+    "description": "Тёмные линзы с бирюзовым отблеском.",
+    "rarity": "common"
+  },
+  {
+    "id": "monocle",
+    "slot": "accessory",
+    "name": "Монокль",
+    "description": "Золотая оправа и тонкая цепочка.",
+    "rarity": "uncommon"
+  },
+  {
+    "id": "headphones",
+    "slot": "accessory",
+    "name": "Наушники",
+    "description": "Мягкие амбушюры и неоновые кольца.",
+    "rarity": "rare"
+  },
+  {
+    "id": "angel_wings",
+    "slot": "wings",
+    "name": "Крылья ангела",
+    "description": "Белые перья с золотой каймой.",
+    "rarity": "legendary"
+  },
+  {
+    "id": "raven_wings",
+    "slot": "wings",
+    "name": "Крылья ворона",
+    "description": "Тёмные маховые перья с синим отливом.",
+    "rarity": "mythic"
+  },
+  {
+    "id": "butterfly_wings",
+    "slot": "wings",
+    "name": "Крылья бабочки",
+    "description": "Бирюзовая мозаика с янтарными глазками.",
+    "rarity": "epic"
+  },
+  {
+    "id": "sakura_trail",
+    "slot": "trail",
+    "name": "Сакура",
+    "description": "За каждым шагом кружатся лепестки.",
+    "rarity": "epic"
+  },
+  {
+    "id": "star_trail",
+    "slot": "trail",
+    "name": "Звёздная пыль",
+    "description": "Мягкое сияние за спиной.",
+    "rarity": "mythic"
+  },
+  {
+    "id": "spark_trail",
+    "slot": "trail",
+    "name": "Разряд",
+    "description": "При движении сыплются искры.",
+    "rarity": "uncommon"
+  }
+]

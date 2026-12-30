@@ -1,0 +1,212 @@
+.staffPage,
+.wikiPage,
+.wikiArticlePage,
+.shopPage {
+  display: grid;
+  gap: 22px;
+  margin: 12px auto 0;
+  padding-bottom: 64px;
+}
+.staffPage,
+.wikiPage,
+.shopPage {
+  max-width: 1180px;
+}
+.wikiArticlePage {
+  max-width: 980px;
+}
+.pageHeading {
+  display: grid;
+  gap: 8px;
+  max-width: 680px;
+}
+.pageHeading > small {
+  color: var(--accent-text);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pageHeading p {
+  max-width: 58ch;
+}
+.staffDirectory {
+  display: grid;
+  gap: 26px;
+}
+.staffDirectory section {
+  display: grid;
+  gap: 12px;
+}
+.staffDirectory h2 {
+  font-size: clamp(22px, 2vw, 30px);
+}
+.staffSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: var(--paper);
+  color: var(--muted);
+}
+.staffSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+.staffGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.staffOwnerGrid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.staffCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.staffOwner {
+  min-height: 290px;
+  display: flex;
+  align-items: flex-end;
+  color: var(--white);
+}
+.staffOwnerArt {
+  position: absolute;
+  inset: 0;
+  background-position: center top;
+  background-size: cover;
+  transition: scale 0.35s ease;
+}
+.staffOwner:hover .staffOwnerArt {
+  scale: 1.03;
+}
+.staffOwner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 20%,
+    #0d1320d9 68%,
+    #0d1320f5
+  );
+}
+.staffCardBody {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  width: 100%;
+}
+.staffOwner .staffCardBody {
+  padding: 20px;
+}
+.staffIdentity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.staffIdentity img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  image-rendering: pixelated;
+  background: var(--soft);
+  flex: none;
+}
+.staffIdentity div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.staffIdentity h3 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.staffIdentity small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.staffOwner .staffIdentity small {
+  color: #cfe0f5;
+}
+.staffCopy {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  color: var(--ink);
+}
+.staffOwner .staffCopy {
+  background: #ffffff1f;
+  border-color: #ffffff33;
+  color: var(--white);
+}
+.staffOwnerBadge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 100px;
+  background: #ffffff24;
+  color: #ffe8a8;
+  font-size: 12px;
+  font-weight: 650;
+  backdrop-filter: blur(6px);
+}
+.staffPositions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.staffPositions span {
+  padding: 4px 9px;
+  border-radius: 100px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+.staffOwner .staffPositions span {
+  background: #ffffff1f;
+  color: #eaf2ff;
+}
+.staffCard p {
+  margin: 0;
+  font-size: 14px;
+}
+.staffOwner p {
+  color: #d7e2f2;
+}
+.staffEmpty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.staffEmpty button {
+  color: var(--accent-text);
+}
+@media (max-width: 700px) {
+  .staffGrid,
+  .staffOwnerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

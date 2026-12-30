@@ -1,5 +1,5 @@
 "use client";
-import { memo, useId, type CSSProperties } from "react";
+import { memo, useId } from "react";
 
 const SNOWFLAKES = Array.from({ length: 104 }, (_, index) => ({
   x: (index * 137 + index * index * 3) % 239,
@@ -116,46 +116,5 @@ export const Winter = memo(function Winter() {
       <path fill="#dfedff" d="M0 44h56v1h70v-1h32v1h54v-1h28v8H0z" />
       <path fill="#a2bcda" d="M0 48h240v4H0z" />
     </svg>
-  );
-});
-
-const SKIN_PARTS = [
-  [4, 0, 8, 8, 8, 8, 40, 8],
-  [4, 8, 8, 12, 20, 20, 20, 36],
-  [0, 8, 4, 12, 44, 20, 44, 36],
-  [12, 8, 4, 12, 36, 52, 52, 52],
-  [4, 20, 4, 12, 4, 20, 4, 36],
-  [8, 20, 4, 12, 20, 52, 4, 52],
-] as const;
-
-const SKIN_STYLES: CSSProperties[] = SKIN_PARTS.map(
-  ([x, y, width, height, u, v, a, b]) => {
-    const backgroundPosition = [
-      [a, b],
-      [u, v],
-    ]
-      .map(
-        ([left, top]) =>
-          `${(left / (64 - width)) * 100}% ${(top / (64 - height)) * 100}%`,
-      )
-      .join(",");
-    return {
-      left: `${(x / 16) * 100}%`,
-      top: `${(y / 32) * 100}%`,
-      width: `${(width / 16) * 100}%`,
-      height: `${(height / 32) * 100}%`,
-      backgroundSize: `${6400 / width}% ${6400 / height}%`,
-      backgroundPosition,
-    };
-  },
-);
-
-export const Skin = memo(function Skin() {
-  return (
-    <span className="fullSkin" aria-hidden>
-      {SKIN_STYLES.map((style, index) => (
-        <i key={index} style={style} />
-      ))}
-    </span>
   );
 });

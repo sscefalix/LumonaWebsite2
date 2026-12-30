@@ -1,5 +1,6 @@
 import "@fontsource-variable/onest";
 import type { Metadata } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import "./style.css";
 import "./sections.css";
@@ -11,6 +12,8 @@ import "./patterns.css";
 import "./footer.css";
 import "./online.css";
 import "./interactions.css";
+import "./world.css";
+import "./season.css";
 import { PixelBackdrop } from "./components/ui/PixelBackdrop";
 import { themeCss } from "./theme";
 import { restoreTheme } from "./themePreference";
@@ -24,12 +27,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html lang="ru" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
         <style>{themeCss}</style>
       </head>
       <body>
+        <Script
+          id="restore-theme"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: restoreTheme }}
+        />
         <PixelBackdrop />
         {children}
       </body>

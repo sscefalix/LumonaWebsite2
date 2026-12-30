@@ -1,0 +1,148 @@
+.root,
+.catalog,
+.page,
+.stack,
+.tile,
+.rows,
+.lines {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+.root {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 3px 2px 9px;
+  width: 100%;
+  isolation: isolate;
+}
+.root::after {
+  opacity: 0.42;
+}
+.root span {
+  background: color-mix(in srgb, var(--ink) 9%, var(--paper));
+}
+.page {
+  max-width: 1320px;
+  width: 92%;
+  margin: auto;
+  gap: 34px;
+  padding-top: 18px;
+}
+.header,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.header {
+  margin-bottom: 44px;
+}
+.stack,
+.tile,
+.rows,
+.split:has(> .stack) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(14px, 2.4cqw, 26px);
+  box-shadow:
+    inset 0 2px var(--deck-light, transparent),
+    0 4px var(--deck-edge, var(--line));
+}
+.stack {
+  align-content: center;
+  gap: 24px;
+}
+.split > .stack,
+.stack > .rows {
+  box-shadow: none;
+  padding: 0;
+  border: none;
+}
+.lines {
+  gap: 10px;
+  flex: 1;
+}
+.rows {
+  gap: 0;
+  align-content: start;
+}
+.row {
+  padding: 14px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.split,
+.pair,
+.grid,
+.compact,
+.podium {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.split {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.compact,
+.podium {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.compact .tile {
+  padding: 12px;
+  border-radius: 16px;
+}
+.podium {
+  align-items: end;
+}
+.podium .tile {
+  justify-items: center;
+}
+.podium .lines {
+  width: 100%;
+  justify-items: center;
+}
+@container (max-width:780px) {
+  .pair,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog {
+    order: 2;
+  }
+}
+@container (max-width:520px) {
+  .compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .podium {
+    gap: 6px;
+  }
+  .podium .tile {
+    padding: 12px 4px;
+    border-radius: 14px;
+  }
+  .row {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: skeletonIn 0.24s ease both;
+  }
+  @keyframes skeletonIn {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}

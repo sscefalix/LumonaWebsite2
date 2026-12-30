@@ -6,10 +6,6 @@ export const type = "Ванильный SMP";
 export const socials = { Discord: "", Telegram: "", VK: "" };
 export type SocialName = keyof typeof socials;
 
-// Для гостя передайте undefined вместо пути к скину.
-export const demoSkin: string | undefined = "/demo-skin.png";
-export const accountUrl = "/account";
-
 export type FaqItem = readonly [question: string, answer: string];
 
 export const faq: readonly FaqItem[] = [

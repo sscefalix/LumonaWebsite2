@@ -5,7 +5,7 @@ body {
   padding: 104px 0 30px;
 }
 
-header {
+.siteHeader {
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;

@@ -3,7 +3,6 @@ import { motifs } from "../ui/PixelBackdrop";
 import { Nav } from "../ui/Navigation";
 import { Logo } from "../ui/Logo";
 import { AccountAction } from "../ui/AccountAction";
-import { demoSkin } from "../../server";
 import { Social } from "../ui/Social";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +13,7 @@ import { useSectionNavigation } from "../../hooks/useSectionNavigation";
 const BAR_SHAPES = ["gem", "shards", "pick"] as const;
 const DESKTOP_QUERY = "(min-width: 951px)";
 
-export function Header({ signedIn }: { signedIn: boolean }) {
+export function Header({ skin }: { skin?: string }) {
   const { active } = useSectionNavigation();
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -54,6 +53,7 @@ export function Header({ signedIn }: { signedIn: boolean }) {
 
   return (
     <header
+      className="siteHeader"
       ref={headerRef}
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a")) {
@@ -78,7 +78,7 @@ export function Header({ signedIn }: { signedIn: boolean }) {
         <div className="actions">
           <ThemeToggle />
           <Social />
-          <AccountAction skin={signedIn ? demoSkin : undefined} />
+          <AccountAction skin={skin} />
           <button
             ref={triggerRef}
             aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}

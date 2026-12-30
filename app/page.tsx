@@ -6,12 +6,18 @@ import { FAQ } from "./components/sections/FAQ";
 import { Invitation } from "./components/sections/Invitation";
 import { Footer } from "./components/sections/Footer";
 import { MotionProvider } from "./components/ui/MotionProvider";
-import { currentPlayer, previewEnabled } from "./login/session";
+import { skinUrlForPlayer } from "./lib/format";
+import { getCurrentAuthUser } from "../server/modules/auth/current-user";
+
 export default async function Page() {
-  const player = await currentPlayer();
+  const user = await getCurrentAuthUser();
+  const skin = user?.minecraft
+    ? skinUrlForPlayer(user.minecraft.player)
+    : undefined;
+
   return (
     <MotionProvider>
-      <Header signedIn={!!player || (await previewEnabled())} />
+      <Header skin={skin} />
       <main>
         <Hero />
         <div className="wrap">
