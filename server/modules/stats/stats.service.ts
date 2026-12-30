@@ -5,7 +5,6 @@ import { HttpError } from "../../core/http/errors";
 import { isRecord } from "../../core/validation";
 import { LumonaRpcClient, withTimeout } from "../../rpc/lumona-rpc.client";
 
-const STATS_NAMESPACE = "LumonaStats";
 const ONLINE_CACHE_TTL_MS = 30_000;
 const LEADERBOARD_CACHE_TTL_MS = 60_000;
 const PLAYER_CACHE_TTL_MS = 30_000;
@@ -145,8 +144,8 @@ function parseLeaderboardEntry(value: unknown): StatsLeaderboardEntry | null {
 
 /**
  * RPC-клиент плагинов статистики LumonaStats (Paper) и LumonaStatsVelocity.
- * Namespace у обоих плагинов общий — `lumonastats`; сервер берётся из
- * LUMONA_STATS_SERVERNAME (по умолчанию `velocity`).
+ * Каналы серверные, без namespace плагина: `<servername>:request/stats/...`;
+ * сервер берётся из LUMONA_STATS_SERVERNAME (по умолчанию `velocity`).
  */
 export class StatsService {
   private readonly cache = new Map<string, CacheEntry<unknown>>();
@@ -209,7 +208,7 @@ export class StatsService {
   /** Текущий онлайн прокси и список игроков со скинами. */
   async online(): Promise<StatsOnlineSnapshot> {
     return this.cached("online", ONLINE_CACHE_TTL_MS, async () => {
-      const payload = await this.rpcCall("request/online", {});
+      const payload = await this.rpcCall("request/stats/online", {});
       const players = Array.isArray(payload.players)
         ? payload.players
             .map(parseOnlinePlayer)
@@ -295,7 +294,7 @@ export function getStatsService(): StatsService {
     const settings = getSettings();
     return new StatsService(
       new LumonaRpcClient(
-        STATS_NAMESPACE,
+        null,
         settings.redisUrl,
         settings.statsServername || null,
       ),

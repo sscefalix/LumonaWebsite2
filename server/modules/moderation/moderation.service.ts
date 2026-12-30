@@ -4,7 +4,6 @@ import { singleton } from "../../core/globals";
 import { isRecord } from "../../core/validation";
 import { LumonaRpcClient, withTimeout } from "../../rpc/lumona-rpc.client";
 
-const MODERATION_NAMESPACE = "LumonaModeration";
 const RPC_TOTAL_TIMEOUT_MS = 5000;
 const RPC_REPLY_TIMEOUT_MS = 4000;
 
@@ -119,7 +118,7 @@ export function getModerationService(): ModerationService {
     const settings = getSettings();
     return new ModerationService(
       new LumonaRpcClient(
-        MODERATION_NAMESPACE,
+        null,
         settings.redisUrl,
         settings.moderationServername || null,
       ),
