@@ -9,6 +9,10 @@ type Pending = {
   reject: (error: Error) => void;
 };
 
+const CONNECT_TIMEOUT_MS = 2000;
+const COMMAND_TIMEOUT_MS = 3000;
+const KEEPALIVE_DELAY_MS = 30_000;
+
 type ParseResult =
   { value: RespValue; end: number } | { error: string; end: number } | null;
 
@@ -124,7 +128,7 @@ export class RespConnection {
     );
   }
 
-  async connect(timeoutMs = 2000): Promise<void> {
+  async connect(timeoutMs = CONNECT_TIMEOUT_MS): Promise<void> {
     if (this.isOpen()) return;
     if (this.connecting) return this.connecting;
     this.closedByUser = false;
@@ -140,6 +144,8 @@ export class RespConnection {
               host: this.endpoint.host,
               port: this.endpoint.port,
             });
+        socket.setNoDelay(true);
+        socket.setKeepAlive(true, KEEPALIVE_DELAY_MS);
         this.socket = socket;
         this.buffer = Buffer.alloc(0);
         const timer = setTimeout(() => {
@@ -226,27 +232,50 @@ export class RespConnection {
   }
 
   async send(...args: string[]): Promise<RespValue> {
+    return this.sendWithTimeout(COMMAND_TIMEOUT_MS, ...args);
+  }
+
+  async sendWithTimeout(
+    timeoutMs: number,
+    ...args: string[]
+  ): Promise<RespValue> {
     await this.ensureOpen();
-    return this.write(args);
+    return this.write(args, timeoutMs);
   }
 
   private async ensureOpen(): Promise<void> {
     if (!this.isOpen()) await this.connect();
   }
 
-  private write(args: string[]): Promise<RespValue> {
+  private write(args: string[], timeoutMs: number): Promise<RespValue> {
     const socket = this.socket;
     if (!socket) return Promise.reject(new Error("Redis is not connected"));
     return new Promise<RespValue>((resolve, reject) => {
-      this.pending.push({ resolve, reject });
-      socket.write(encodeCommand(args), (error) => {
-        if (error) {
-          const index = this.pending.findIndex(
-            (item) => item.resolve === resolve,
-          );
-          if (index >= 0) this.pending.splice(index, 1);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const entry: Pending = {
+        resolve: (value) => {
+          if (timer) clearTimeout(timer);
+          resolve(value);
+        },
+        reject: (error) => {
+          if (timer) clearTimeout(timer);
           reject(error);
-        }
+        },
+      };
+      timer = setTimeout(() => {
+        const index = this.pending.indexOf(entry);
+        if (index >= 0) this.pending.splice(index, 1);
+        entry.reject(
+          new Error(`Redis command timed out: ${args[0] ?? "command"}`),
+        );
+        socket.destroy();
+      }, Math.max(1, timeoutMs));
+      this.pending.push(entry);
+      socket.write(encodeCommand(args), (error) => {
+        if (!error) return;
+        const index = this.pending.indexOf(entry);
+        if (index >= 0) this.pending.splice(index, 1);
+        entry.reject(error);
       });
     });
   }
@@ -255,7 +284,7 @@ export class RespConnection {
   writeNoWait(...args: string[]): void {
     const socket = this.socket;
     if (!socket) return;
-    this.write(args).catch(() => undefined);
+    this.write(args, COMMAND_TIMEOUT_MS).catch(() => undefined);
   }
 
   close(): void {

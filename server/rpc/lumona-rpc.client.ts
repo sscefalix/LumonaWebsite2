@@ -70,6 +70,8 @@ export class LumonaRpcClient {
 
   private command: RespConnection | null = null;
   private subscriber: RespConnection | null = null;
+  private commandConnecting: Promise<RespConnection> | null = null;
+  private subscriberConnecting: Promise<RespConnection> | null = null;
   private readonly handlers = new Map<string, Set<MessageHandler>>();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private lastErrorLog = 0;
@@ -107,17 +109,37 @@ export class LumonaRpcClient {
     );
   }
 
-  private async ensureCommand(): Promise<RespConnection> {
-    if (this.command?.isOpen()) return this.command;
+  private ensureCommand(): Promise<RespConnection> {
+    if (this.command?.isOpen()) return Promise.resolve(this.command);
+    if (this.commandConnecting) return this.commandConnecting;
     const connection = new RespConnection(this.endpoint);
-    try {
-      await connection.connect();
-    } catch (error) {
-      connection.close();
-      throw error;
-    }
-    this.command = connection;
-    return connection;
+    connection.onClose = () => {
+      if (this.command === connection) this.command = null;
+    };
+    const connecting = (async () => {
+      try {
+        await connection.connect();
+      } catch (error) {
+        connection.close();
+        throw error;
+      }
+      this.command = connection;
+      return connection;
+    })();
+    this.commandConnecting = connecting;
+    void connecting.then(
+      () => {
+        if (this.commandConnecting === connecting) {
+          this.commandConnecting = null;
+        }
+      },
+      () => {
+        if (this.commandConnecting === connecting) {
+          this.commandConnecting = null;
+        }
+      },
+    );
+    return connecting;
   }
 
   private dispatchMessage(channel: string, raw: unknown): void {
@@ -137,6 +159,7 @@ export class LumonaRpcClient {
     if (this.reconnectTimer || this.handlers.size === 0) return;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
+      if (this.handlers.size === 0) return;
       this.ensureSubscriber().catch((error) => {
         this.logError("subscriber reconnect", error);
         this.scheduleReconnect();
@@ -145,8 +168,9 @@ export class LumonaRpcClient {
     this.reconnectTimer.unref?.();
   }
 
-  private async ensureSubscriber(): Promise<RespConnection> {
-    if (this.subscriber?.isOpen()) return this.subscriber;
+  private ensureSubscriber(): Promise<RespConnection> {
+    if (this.subscriber?.isOpen()) return Promise.resolve(this.subscriber);
+    if (this.subscriberConnecting) return this.subscriberConnecting;
     const connection = new RespConnection(this.endpoint);
     connection.onPush = (value) => {
       if (!Array.isArray(value)) return;
@@ -160,20 +184,36 @@ export class LumonaRpcClient {
       if (this.subscriber === connection) this.subscriber = null;
       if (!connection.closedByUser) this.scheduleReconnect();
     };
-    try {
-      await connection.connect();
-    } catch (error) {
-      connection.close();
-      this.logError(`${this.effectiveNamespace} subscriber`, error);
-      throw error;
-    }
-    this.subscriber = connection;
-    for (const channel of this.handlers.keys()) {
-      connection.send("SUBSCRIBE", channel).catch((error) => {
-        this.logError(`resubscribe ${channel}`, error);
-      });
-    }
-    return connection;
+    const connecting = (async () => {
+      try {
+        await connection.connect();
+      } catch (error) {
+        connection.close();
+        this.logError(`${this.effectiveNamespace} subscriber`, error);
+        throw error;
+      }
+      this.subscriber = connection;
+      for (const channel of this.handlers.keys()) {
+        connection.send("SUBSCRIBE", channel).catch((error) => {
+          this.logError(`resubscribe ${channel}`, error);
+        });
+      }
+      return connection;
+    })();
+    this.subscriberConnecting = connecting;
+    void connecting.then(
+      () => {
+        if (this.subscriberConnecting === connecting) {
+          this.subscriberConnecting = null;
+        }
+      },
+      () => {
+        if (this.subscriberConnecting === connecting) {
+          this.subscriberConnecting = null;
+        }
+      },
+    );
+    return connecting;
   }
 
   /** RPC-вызов: конверт {id, reply_to, payload} и ожидание ответа в reply-канале. */
@@ -182,6 +222,10 @@ export class LumonaRpcClient {
     payload: Record<string, unknown>,
     timeoutMs: number,
   ): Promise<Record<string, unknown> | null> {
+    const deadline = Date.now() + timeoutMs;
+    const remaining = () => Math.max(1, deadline - Date.now());
+    const commandTimeout = () => Math.max(100, Math.min(1500, remaining()));
+
     const subscriber = await this.ensureSubscriber();
     const correlation = randomUUID();
     const replyChannel = this.key(`reply:${correlation}`);
@@ -203,13 +247,17 @@ export class LumonaRpcClient {
     const replyHandler: MessageHandler = (message) => resolveReply(message);
     channelHandlers.add(replyHandler);
 
-    // Подписка на reply-канал до публикации запроса.
-    await subscriber.send("SUBSCRIBE", replyChannel);
-
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      // Подписка на reply-канал до публикации запроса.
+      await subscriber.sendWithTimeout(
+        commandTimeout(),
+        "SUBSCRIBE",
+        replyChannel,
+      );
       const command = await this.ensureCommand();
-      await command.send(
+      await command.sendWithTimeout(
+        commandTimeout(),
         "PUBLISH",
         this.key(channelName),
         JSON.stringify(envelope),
@@ -217,7 +265,7 @@ export class LumonaRpcClient {
       const timeoutPromise = new Promise<never>((_, reject) => {
         timer = setTimeout(
           () => reject(new Error(`RPC '${channelName}': timeout`)),
-          timeoutMs,
+          remaining(),
         );
       });
       return await Promise.race([replyPromise, timeoutPromise]);
@@ -225,7 +273,9 @@ export class LumonaRpcClient {
       if (timer) clearTimeout(timer);
       channelHandlers.delete(replyHandler);
       if (channelHandlers.size === 0) this.handlers.delete(replyChannel);
-      subscriber.send("UNSUBSCRIBE", replyChannel).catch(() => undefined);
+      if (subscriber.isOpen()) {
+        subscriber.writeNoWait("UNSUBSCRIBE", replyChannel);
+      }
     }
   }
 
@@ -242,7 +292,11 @@ export class LumonaRpcClient {
       }
       channelHandlers.add(handler);
       if (isNewChannel) {
-        await subscriber.send("SUBSCRIBE", fullChannel);
+        await subscriber.sendWithTimeout(
+          1500,
+          "SUBSCRIBE",
+          fullChannel,
+        );
       }
     } catch (error) {
       const channelHandlers = this.handlers.get(fullChannel);
