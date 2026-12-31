@@ -1,3 +1,4 @@
+import { SectionHero } from "../components/ui/SectionHero";
 import type { Metadata } from "next";
 import { Header } from "../components/sections/Header";
 import { skinUrlForPlayer } from "../lib/format";
@@ -30,14 +31,7 @@ export default async function StaffPage() {
     <>
       <Header skin={skin} />
       <main className="staffPage">
-        <div className="pageHeading">
-          <small>Команда</small>
-          <h1>Состав Lumona</h1>
-          <p>
-            Люди, которые развивают сервер, следят за порядком и помогают
-            игрокам.
-          </p>
-        </div>
+        <SectionHero section="staff" />
         <StaffDirectory members={members} failed={members === null} />
       </main>
     </>

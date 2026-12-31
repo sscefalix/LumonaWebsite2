@@ -1140,11 +1140,11 @@
     scale: 1.06;
   }
 }
-.walletModal:is(.receipt, .paid) {
+.walletModal:is(.transferDetails, .paid) {
   width: min(94vw, 440px);
   background: var(--deck-surface);
 }
-.walletModal:is(.receipt, .paid) .walletScroll {
+.walletModal:is(.transferDetails, .paid) .walletScroll {
   max-height: 92dvh;
   padding: clamp(18px, 4vw, 28px);
 }
@@ -1355,51 +1355,121 @@
   }
 }
 
-.walletModal.receipt {
-  width: min(94vw, 448px);
-  background: var(--paper);
+.transferDetails .accountRow {
+  flex-wrap: nowrap;
 }
-.receipt .ticketFrame {
+.transferDetails .accountRow h2 {
+  font-size: 20px;
+}
+.transferDetails .transferTotal {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 14px;
-  max-height: 92dvh;
-  padding: 16px;
-  box-sizing: border-box;
-}
-.receipt .ticketTools {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) 28%;
   align-items: center;
-  justify-content: space-between;
-  padding-inline-start: 5px;
+  margin: 24px 0;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
 }
-.walletModal.receipt .ticketFrame .walletScroll {
-  padding: 0;
-  max-height: none;
-  min-height: 0;
-  min-width: 0;
-  overflow: auto;
-  overflow-x: hidden;
-  border-radius: 20px;
-  overscroll-behavior: contain;
-}
-.receipt canvas {
+.transferTotal strong {
   display: block;
-  width: 100%;
-  height: auto;
-  background: transparent;
-}
-.receipt [role="alert"] {
+  font-size: clamp(34px, 7vw, 46px);
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+  margin: 5px 0 8px;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
-.receipt .ticketFrame > .btn {
-  max-width: 100%;
-  min-width: 0;
+.transferTotal strong[data-credit="true"],
+.transferTotal small {
+  color: var(--accent-text);
 }
-@media (max-height: 650px) {
-  .receipt .ticketFrame {
-    padding: 10px;
-    gap: 8px;
+.transferTotal em {
+  font-size: 0.55em;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+.transferDetails .transferTotal small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--accent-text);
+}
+.transferTotal .cardModel {
+  height: auto;
+  rotate: 9deg;
+}
+.transferPath {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--tile);
+  box-shadow:
+    inset 0 1px var(--deck-light),
+    0 3px var(--deck-edge);
+}
+.transferParty {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.transferParty .walletMini {
+  width: 100%;
+  box-shadow:
+    0 3px #121621,
+    0 6px 10px #0003;
+}
+.transferParty strong {
+  display: block;
+  font-size: 17px;
+}
+.transferParty div > span,
+.transferParty small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.transferPath > svg {
+  position: absolute;
+  left: 43px;
+  top: calc(50% - 8px);
+  color: var(--muted);
+}
+.transferDetails dl {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  font-size: 13px;
+}
+.transferDetails dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.transferDetails dt {
+  flex: none;
+  color: var(--muted);
+}
+.transferDetails dd {
+  text-align: right;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .transferTotal .cardModel {
+    animation: walletHover 4s ease-in-out infinite;
+  }
+  .transferParty {
+    animation: walletEnter 0.35s 0.08s backwards;
+  }
+  .transferParty:nth-child(2) {
+    animation-delay: 0.15s;
   }
 }

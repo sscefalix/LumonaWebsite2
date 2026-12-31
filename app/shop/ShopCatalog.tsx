@@ -2,11 +2,15 @@
 import { Modal } from "../components/ui/Modal";
 import { PageSkeleton } from "../components/ui/PageSkeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Check,
   ChevronRight,
   Plus,
-  ShoppingCart,
+  CreditCard,
+  ShoppingBag,
+  Boxes,
+  Box,
   Trash2,
   X,
 } from "lucide-react";
@@ -25,9 +29,18 @@ import type { PromoResult, ShopItem } from "../lib/types";
 
 const REFRESH_INTERVAL_MS = 60_000;
 
+function categoryArt(label: string) {
+  if (/крыл/i.test(label)) return "wings";
+  if (/питом/i.test(label)) return "pets";
+  if (/след/i.test(label)) return "trails";
+  if (/голов|шляп|шапк/i.test(label)) return "headwear";
+  if (/крас|цвет/i.test(label)) return "dye";
+  return "accessories";
+}
+
 type AppliedPromo = PromoResult & { code: string };
 
-type Offer = { name: string; discount: number; count: number };
+type Offer = { name: string; discount: number; minimum: number; count: number };
 
 function offersFrom(products: ShopItem[]): Offer[] {
   const map = new Map<string, Offer>();
@@ -36,11 +49,13 @@ function offersFrom(products: ShopItem[]): Offer[] {
     const current = map.get(product.promotion);
     if (current) {
       current.count += 1;
+      current.minimum = Math.min(current.minimum, product.discount);
       current.discount = Math.max(current.discount, product.discount);
     } else {
       map.set(product.promotion, {
         name: product.promotion,
         discount: product.discount,
+        minimum: product.discount,
         count: 1,
       });
     }
@@ -48,6 +63,37 @@ function offersFrom(products: ShopItem[]): Offer[] {
   return Array.from(map.values());
 }
 
+function ProductAction({
+  product,
+  inCart,
+  grouped,
+  onSelect,
+}: {
+  product: ShopItem;
+  inCart: boolean;
+  grouped?: boolean;
+  onSelect: (item: ShopItem) => void;
+}) {
+  return (
+    <div className="shopCardFooter">
+      <div className="shopPrice">
+        <strong>{formatPrice(product.price)}</strong>
+        {product.old_price && product.old_price > product.price ? (
+          <s>{formatPrice(product.old_price)}</s>
+        ) : null}
+      </div>
+      <Button
+        fullWidth
+        size="sm"
+        startIcon={inCart ? <Check size={16} /> : <ShoppingBag size={16} />}
+        variant={inCart ? "secondary" : "primary"}
+        onClick={() => onSelect(product)}
+      >
+        {inCart ? "В корзине" : grouped ? "Выбрать вариант" : "В корзину"}
+      </Button>
+    </div>
+  );
+}
 function ProductPreview({ product }: { product: ShopItem }) {
   return (
     <div className="shopPreview">
@@ -103,6 +149,7 @@ function BundlePreview({ bundle }: { bundle: ShopBundle }) {
 }
 
 export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
+  const reduce = useReducedMotion();
   const [products, setProducts] = useState<ShopItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -408,29 +455,34 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
         </p>
       )}
 
-      {offers.length > 0 && (
-        <div className="shopOffers" aria-label="Акции">
-          {offers.map((offer) => (
-            <div className="shopOffer" key={offer.name}>
-              <strong>−{offer.discount}%</strong>
-              <div>
-                <small>
-                  {offer.count === products?.length
-                    ? "На весь магазин"
-                    : "На выбранные товары"}
-                </small>
-                <span>{offer.name}</span>
+      <header className="marketScene">
+        <h1>
+          Магазин <span>Lumona</span>
+        </h1>
+        <p>Крылья, питомцы и другие детали твоего образа</p>
+        {offers.length > 0 && (
+          <div className="shopOffers" aria-label="Акции">
+            {offers.map((offer) => (
+              <div className="shopOffer" key={offer.name}>
+                <strong>
+                  {offer.minimum !== offer.discount ? "до " : ""}−
+                  {offer.discount}%
+                </strong>
+                <div>
+                  <small>
+                    {offer.count === products?.length
+                      ? "На весь магазин"
+                      : "На выбранные товары"}
+                  </small>
+                  <span>{offer.name}</span>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-
+            ))}
+          </div>
+        )}
+      </header>
       <div className="shopToolbar">
-        <div>
-          <h2>Косметика</h2>
-          <p>Чтобы видеть косметику в игре, установи мод Lumona.</p>
-        </div>
+        <h2>Каталог</h2>
         {!loading &&
           products &&
           catalog.singles.length > 0 &&
@@ -444,7 +496,7 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
                   setBreakdownId(null);
                 }}
               >
-                Поштучно
+                <Box size={17} /> Предметы
               </button>
               <button
                 type="button"
@@ -454,11 +506,31 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
                   setBreakdownId(null);
                 }}
               >
-                Наборы
+                <Boxes size={17} /> Наборы
               </button>
             </div>
           )}
       </div>
+      <button
+        type="button"
+        className="shopCartButton"
+        aria-label={`Корзина: ${cart.length}`}
+        onClick={openCart}
+      >
+        <img src="/images/artwork/shop-bag.webp" alt="" />
+        <span>
+          Корзина{cart.length > 0 && <small>{formatPrice(totals.total)}</small>}
+        </span>
+        {cart.length > 0 && (
+          <motion.b
+            key={cart.length}
+            initial={reduce ? false : { scale: 0.65 }}
+            animate={{ scale: 1 }}
+          >
+            {cart.length}
+          </motion.b>
+        )}
+      </button>
 
       {loading && !products && <PageSkeleton view="shop" />}
 
@@ -482,159 +554,148 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
 
       {products && products.length > 0 && (
         <>
-          {filters.length > 1 && (
-            <div className="shopFilters" role="group" aria-label="Категории">
-              <button
-                type="button"
-                aria-pressed={effectiveCategory === "all"}
-                onClick={() => setCategory("all")}
-              >
-                Все
-              </button>
-              {filters.map((item) => (
-                <button
-                  type="button"
-                  key={String(item.id)}
-                  aria-pressed={effectiveCategory === item.id}
-                  onClick={() => setCategory(item.id)}
+          <div className="marketLayout">
+            <aside className="marketRail">
+              <h3>Категории</h3>
+              {filters.length > 0 && (
+                <div
+                  className="shopFilters"
+                  role="group"
+                  aria-label="Категории"
                 >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {mode === "singles" && selectedBundle && (
-            <div className="shopBreakdown">
-              <h3>{selectedBundle.product.name} по отдельности</h3>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setBreakdownId(null)}
-              >
-                Все товары
-              </Button>
-            </div>
-          )}
-
-          {mode === "singles" ? (
-            summarySections.map((section) => (
-              <section className="shopSection" key={String(section.id)}>
-                <div className="shopSectionHead">
-                  <h3>{section.label}</h3>
-                  <small>{section.items.length}</small>
+                  <button
+                    type="button"
+                    aria-pressed={effectiveCategory === "all"}
+                    onClick={() => setCategory("all")}
+                  >
+                    <img alt="" src="/images/artwork/shop-sponsor.webp" />
+                    Все товары
+                  </button>
+                  {filters.map((item) => (
+                    <button
+                      type="button"
+                      key={String(item.id)}
+                      aria-pressed={effectiveCategory === item.id}
+                      onClick={() => setCategory(item.id)}
+                    >
+                      <img
+                        alt=""
+                        src={`/images/artwork/shop-${categoryArt(item.label)}.webp`}
+                      />
+                      {item.label}
+                      <small>{item.items.length}</small>
+                    </button>
+                  ))}
                 </div>
-                <div className="shopGrid">
-                  {section.items.map((product) => {
+              )}
+
+              <p>Для отображения косметики в игре нужен мод Lumona.</p>
+            </aside>
+            <div className="marketItems">
+              {mode === "singles" && selectedBundle && (
+                <div className="shopBreakdown">
+                  <h3>{selectedBundle.product.name} по отдельности</h3>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setBreakdownId(null)}
+                  >
+                    Все товары
+                  </Button>
+                </div>
+              )}
+
+              {mode === "singles" ? (
+                summarySections.map((section) => (
+                  <section className="shopSection" key={String(section.id)}>
+                    <div className="shopSectionHead">
+                      <h3>{section.label}</h3>
+                      <small>{section.items.length}</small>
+                    </div>
+                    <div className="shopGrid">
+                      {section.items.map((product) => {
+                        const inCart = cart.some(
+                          (item) => item.id === product.id,
+                        );
+                        const grouped =
+                          product.group_id != null &&
+                          (catalog.groups.get(product.group_id)?.length ?? 0) >
+                            1;
+                        return (
+                          <article
+                            className={`shopCard${inCart ? " picked" : ""}`}
+                            key={product.id}
+                          >
+                            <ProductPreview product={product} />
+                            <div className="shopCardBody">
+                              <h4>{product.name}</h4>
+                              {product.description && (
+                                <p>{product.description}</p>
+                              )}
+                              <ProductAction
+                                product={product}
+                                inCart={inCart}
+                                grouped={grouped}
+                                onSelect={showProduct}
+                              />
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))
+              ) : (
+                <div className="shopGrid shopBundleGrid">
+                  {visibleBundles.map((bundle) => {
+                    const product = bundle.product;
                     const inCart = cart.some((item) => item.id === product.id);
-                    const grouped =
-                      product.group_id != null &&
-                      (catalog.groups.get(product.group_id)?.length ?? 0) > 1;
                     return (
                       <article
-                        className={`shopCard${inCart ? " picked" : ""}`}
+                        className={`shopCard shopBundleCard${inCart ? " picked" : ""}`}
                         key={product.id}
                       >
-                        <ProductPreview product={product} />
+                        <BundlePreview bundle={bundle} />
                         <div className="shopCardBody">
                           <h4>{product.name}</h4>
-                          {product.description && <p>{product.description}</p>}
-                          <div className="shopCardFooter">
-                            <div className="shopPrice">
-                              <strong>{formatPrice(product.price)}</strong>
-                              {product.old_price &&
-                                product.old_price > product.price && (
-                                  <s>{formatPrice(product.old_price)}</s>
-                                )}
-                            </div>
-                            <Button
-                              size="sm"
-                              variant={inCart ? "secondary" : "primary"}
-                              onClick={() => showProduct(product)}
-                            >
-                              {inCart
-                                ? "В корзине"
-                                : grouped
-                                  ? "Выбрать"
-                                  : "В корзину"}
-                            </Button>
-                          </div>
+                          <p>{product.description}</p>
+                          {bundle.complete && bundle.savings > 0 && (
+                            <small className="shopBundleSave">
+                              На {formatPrice(bundle.savings)} дешевле, чем по
+                              отдельности
+                            </small>
+                          )}
+                          <button
+                            type="button"
+                            className="shopBundleLink"
+                            onClick={() => {
+                              setMode("singles");
+                              setBreakdownId(
+                                bundle.complete ? product.id : null,
+                              );
+                              setCategory("all");
+                            }}
+                          >
+                            {bundle.complete
+                              ? "По отдельности"
+                              : "Доступны отдельно"}
+                            <ChevronRight size={15} />
+                          </button>
+                          <ProductAction
+                            product={product}
+                            inCart={inCart}
+                            onSelect={showProduct}
+                          />
                         </div>
                       </article>
                     );
                   })}
                 </div>
-              </section>
-            ))
-          ) : (
-            <div className="shopGrid shopBundleGrid">
-              {visibleBundles.map((bundle) => {
-                const product = bundle.product;
-                const inCart = cart.some((item) => item.id === product.id);
-                return (
-                  <article
-                    className={`shopCard shopBundleCard${inCart ? " picked" : ""}`}
-                    key={product.id}
-                  >
-                    <BundlePreview bundle={bundle} />
-                    <div className="shopCardBody">
-                      <h4>{product.name}</h4>
-                      <p>{product.description}</p>
-                      {bundle.complete && bundle.savings > 0 && (
-                        <small className="shopBundleSave">
-                          На {formatPrice(bundle.savings)} дешевле, чем по
-                          отдельности
-                        </small>
-                      )}
-                      <button
-                        type="button"
-                        className="shopBundleLink"
-                        onClick={() => {
-                          setMode("singles");
-                          setBreakdownId(bundle.complete ? product.id : null);
-                          setCategory("all");
-                        }}
-                      >
-                        {bundle.complete
-                          ? "По отдельности"
-                          : "Доступны отдельно"}
-                        <ChevronRight size={15} />
-                      </button>
-                      <div className="shopCardFooter">
-                        <div className="shopPrice">
-                          <strong>{formatPrice(product.price)}</strong>
-                          {product.old_price &&
-                            product.old_price > product.price && (
-                              <s>{formatPrice(product.old_price)}</s>
-                            )}
-                        </div>
-                        <Button
-                          size="sm"
-                          variant={inCart ? "secondary" : "primary"}
-                          onClick={() => showProduct(product)}
-                        >
-                          {inCart ? "В корзине" : "В корзину"}
-                        </Button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              )}
             </div>
-          )}
+          </div>
         </>
       )}
-
-      <button
-        type="button"
-        className="shopCartButton"
-        aria-label={`Корзина: ${cart.length}`}
-        onClick={openCart}
-      >
-        <ShoppingCart size={20} />
-        <span>Корзина</span>
-        {cart.length > 0 && <b>{cart.length}</b>}
-      </button>
 
       <Modal
         variant="cart"
@@ -643,6 +704,7 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
         onClose={() => setCartOpen(false)}
       >
         <div className="shopDialogHead">
+          <img src="/images/artwork/shop-bag.webp" alt="" />
           <h2>Корзина</h2>
           <button
             type="button"
@@ -654,7 +716,7 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
         </div>
         {!cart.length ? (
           <div className="shopEmpty">
-            <img src="/images/lantern.png" alt="" />
+            <img src="/images/artwork/shop-hero.webp" alt="" />
             <h3>Здесь пока пусто</h3>
             <p>Выбери предмет или набор для своего персонажа.</p>
             <Button variant="secondary" onClick={() => setCartOpen(false)}>
@@ -664,31 +726,52 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
         ) : (
           <div className="shopDialogBody">
             <div className="shopCartList">
-              {cart.map((item) => (
-                <div className="shopCartItem" key={item.id}>
-                  {item.image ? (
-                    <img src={item.image} alt="" />
-                  ) : (
-                    <img src="/images/lantern.png" alt="" />
-                  )}
-                  <div>
-                    <strong>{item.name}</strong>
-                    <small>{formatPrice(item.price)}</small>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Удалить ${item.name}`}
-                    onClick={() => removeFromCart(item.id)}
+              <h3>
+                Твои предметы{" "}
+                <small>
+                  {cart.length} / {CART_LIMIT}
+                </small>
+              </h3>
+              <AnimatePresence initial={false}>
+                {cart.map((item) => (
+                  <motion.div
+                    layout={reduce ? false : "position"}
+                    exit={{ opacity: 0, x: reduce ? 0 : -14 }}
+                    transition={{ duration: reduce ? 0 : 0.22 }}
+                    className="shopCartItem"
+                    key={item.id}
                   >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
-              <p className="shopCartHint">
-                В одном заказе до {CART_LIMIT} позиций.
-              </p>
+                    {item.image ? (
+                      <img src={item.image} alt="" />
+                    ) : (
+                      <img src="/images/lantern.png" alt="" />
+                    )}
+                    <div>
+                      <strong>{item.name}</strong>
+                      <small>{formatPrice(item.price)}</small>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Удалить ${item.name}`}
+                      onClick={() => removeFromCart(item.id)}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              <button
+                type="button"
+                className="shopContinue"
+                onClick={() => setCartOpen(false)}
+              >
+                <Plus size={16} /> Добавить ещё
+              </button>
             </div>
             <div className="shopCheckout">
+              <h3>
+                <CreditCard size={21} /> Оформление
+              </h3>
               <label>
                 Ник в Minecraft
                 <input
@@ -700,7 +783,7 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
                 />
               </label>
               <label>
-                Email
+                Электронная почта
                 <input
                   type="email"
                   value={email}
@@ -803,6 +886,7 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
               )}
               <Button
                 fullWidth
+                startIcon={<CreditCard size={18} />}
                 disabled={
                   paying || promoBusy || Boolean(promoInput.trim() && !applied)
                 }
@@ -826,7 +910,8 @@ export function ShopCatalog({ defaultUsername }: { defaultUsername: string }) {
         onClose={() => setOptionsGroup(null)}
       >
         <div className="shopDialogHead">
-          <h2>Выбери товар</h2>
+          <img src="/images/artwork/shop-hero.webp" alt="" />
+          <h2>Выбери вариант</h2>
           <button
             type="button"
             aria-label="Закрыть"

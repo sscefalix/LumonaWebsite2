@@ -1,3 +1,4 @@
+import { SectionHero } from "../components/ui/SectionHero";
 import type { Metadata } from "next";
 import { Header } from "../components/sections/Header";
 import { skinUrlForPlayer } from "../lib/format";
@@ -30,11 +31,7 @@ export default async function WikiPage() {
     <>
       <Header skin={skin} />
       <main className="wikiPage">
-        <div className="pageHeading">
-          <small>База знаний</small>
-          <h1>Вики Lumona</h1>
-          <p>Руководства для новичков и полезные заметки о жизни на сервере.</p>
-        </div>
+        <SectionHero section="wiki" />
         <WikiIndex articles={articles} failed={failed} />
       </main>
     </>

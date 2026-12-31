@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Modal } from "../components/ui/Modal";
-import { TicketModal } from "./TicketModal";
-import { Check } from "lucide-react";
+import { Check, ArrowDown, X } from "lucide-react";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
 import { formatDateLong, formatNumber, skinUrlForPlayer } from "../lib/format";
@@ -143,7 +142,7 @@ export function Confirmation({
   );
 }
 
-export function Receipt({
+export function TransferDetails({
   op,
   cards,
   name,
@@ -168,20 +167,60 @@ export function Receipt({
     };
   });
   return (
-    <TicketModal
-      close={close}
-      ticket={{
-        parties,
-        title: op.from
-          ? "Входящий перевод"
-          : op.to
-            ? "Исходящий перевод"
-            : "Между картами",
-        amount:
-          (op.from ? "+" : op.to ? "−" : "") + formatNumber(op.amount) + " АР",
-        date: bankTime(op.at) + " МСК",
-        id: op.id,
-      }}
-    />
+    <Modal variant="details" label="Детали перевода" onClose={close}>
+      <div className="walletScroll">
+        <div className="accountRow">
+          <h2>Детали перевода</h2>
+          <button type="button" aria-label="Закрыть" onClick={close}>
+            <X size={18} />
+          </button>
+        </div>
+        <div className="transferTotal">
+          <div>
+            <span>
+              {op.from
+                ? "Входящий перевод"
+                : op.to
+                  ? "Исходящий перевод"
+                  : "Между картами"}
+            </span>
+            <strong data-credit={!!op.from}>
+              {op.from ? "+" : op.to ? "−" : ""}
+              {formatNumber(op.amount)} <em>АР</em>
+            </strong>
+            <small>
+              <Check size={15} strokeWidth={3} />
+              Выполнено
+            </small>
+          </div>
+          <CardModel kind="diamond" />
+        </div>
+        <div className="transferPath">
+          {parties.map((p) => (
+            <div key={p.side} className="transferParty">
+              <span className="walletMini">
+                <CardArt kind={p.kind} />
+              </span>
+              <div>
+                <small>{p.title}</small>
+                <strong>{p.owner}</strong>
+                <span>{p.card}</span>
+              </div>
+            </div>
+          ))}
+          <ArrowDown aria-hidden size={16} />
+        </div>
+        <dl>
+          <div>
+            <dt>Дата и время</dt>
+            <dd>{bankTime(op.at)} МСК</dd>
+          </div>
+          <div>
+            <dt>Номер операции</dt>
+            <dd>{op.id}</dd>
+          </div>
+        </dl>
+      </div>
+    </Modal>
   );
 }

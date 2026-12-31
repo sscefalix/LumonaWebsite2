@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUp, Clock3, List } from "lucide-react";
 import { Header } from "../../components/sections/Header";
 import { skinUrlForPlayer } from "../../lib/format";
 import { getCurrentAuthUser } from "../../../server/modules/auth/current-user";
@@ -43,23 +43,37 @@ export default async function WikiArticlePage({ params }: Props) {
     ? skinUrlForPlayer(user.minecraft.player)
     : undefined;
   const headed = article.sections.filter((section) => section.heading);
+  const minutes = Math.max(
+    1,
+    Math.ceil(
+      article.sections.reduce(
+        (sum, section) => sum + section.text.trim().split(/\s+/).length,
+        0,
+      ) / 200,
+    ),
+  );
 
   return (
     <>
       <Header skin={skin} />
-      <main className="wikiArticlePage">
+      <main className="wikiArticlePage" id="article-top">
         <Link href="/wiki" className="wikiBack">
           <ArrowLeft size={16} /> Все статьи
         </Link>
         <header className="wikiArticleHero">
-          <small>{article.category}</small>
+          <small>
+            {article.category} <Clock3 size={15} /> {minutes} мин чтения
+          </small>
           <h1>{article.title}</h1>
           <p>{article.summary}</p>
+          <img src="/images/artwork/wiki-hero.webp" alt="" />
         </header>
         <div className="wikiArticleLayout">
           {headed.length > 1 && (
             <nav className="wikiToc" aria-label="В этой статье">
-              <strong>В этой статье</strong>
+              <strong>
+                <List size={19} /> В этой статье
+              </strong>
               {article.sections.map((section, index) =>
                 section.heading ? (
                   <a key={index} href={`#section-${index}`}>
@@ -76,6 +90,9 @@ export default async function WikiArticlePage({ params }: Props) {
                 <p>{section.text}</p>
               </section>
             ))}
+            <a className="wikiBack" href="#article-top">
+              <ArrowUp size={16} />К началу статьи
+            </a>
           </article>
         </div>
       </main>

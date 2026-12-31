@@ -467,7 +467,8 @@ button.themeSwitch:focus-visible {
   background-image: var(--skin), var(--skin);
   background-repeat: no-repeat;
   background-size: 800% 800%;
-  background-position: calc(-5 * var(--face)) calc(-1 * var(--face)),
+  background-position:
+    calc(-5 * var(--face)) calc(-1 * var(--face)),
     calc(-1 * var(--face)) calc(-1 * var(--face));
 }
 @media (max-width: 700px) {
@@ -489,6 +490,34 @@ button.themeSwitch:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .themeSwitch::before {
+    transition: none;
+  }
+}
+
+/* Capture final colors immediately so the old palette never bleeds through. */
+html[data-theme-wave] :where(body, body *) {
+  transition-duration: 0s !important;
+}
+html[data-theme-wave] body *::before,
+html[data-theme-wave] body *::after {
+  transition-duration: 0s !important;
+}
+html[data-theme-wave] .themeSwitch::before {
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+html[data-theme-wave]::view-transition {
+  pointer-events: none;
+}
+html[data-theme-wave]::view-transition-group(root),
+html[data-theme-wave]::view-transition-old(root),
+html[data-theme-wave]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .themeSwitch,
+  .themeSwitch svg {
     transition: none;
   }
 }

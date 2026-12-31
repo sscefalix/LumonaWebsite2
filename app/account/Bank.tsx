@@ -4,7 +4,7 @@ import { ModalPresence, Modal, CopyModal } from "../components/ui/Modal";
 import {
   Balance,
   Confirmation,
-  Receipt,
+  TransferDetails,
   Recent,
   day,
   matches,
@@ -79,7 +79,8 @@ export function Bank({ name, isSponsor, active }: BankProps) {
   const [leaving, setLeaving] = useState<BankCardKind | null>(null);
 
   const [query, search] = useState("");
-  const [receipt, showReceipt] = useState<BankOperation | null>(null);
+  const [operationDetails, setOperationDetails] =
+    useState<BankOperation | null>(null);
   const [flight, confirmFlight] = useState<Flight | null>(null);
   const [fresh, issueEffect] = useState(false);
   function choose(kind: BankCardKind) {
@@ -135,7 +136,7 @@ export function Bank({ name, isSponsor, active }: BankProps) {
 
   useEffect(() => {
     if (!active) {
-      showReceipt(null);
+      setOperationDetails(null);
       confirmFlight(null);
       setIssueOpen(false);
       manualCopy("");
@@ -580,7 +581,7 @@ export function Bank({ name, isSponsor, active }: BankProps) {
                       type="button"
                       className="bankRow"
                       data-flow={kind}
-                      onClick={() => showReceipt(operation)}
+                      onClick={() => setOperationDetails(operation)}
                     >
                       <span>
                         {kind === "in" ? (
@@ -614,13 +615,13 @@ export function Bank({ name, isSponsor, active }: BankProps) {
       )}
 
       <ModalPresence>
-        {active && receipt && (
-          <Receipt
-            key="receipt"
+        {active && operationDetails && (
+          <TransferDetails
+            key="operationDetails"
             cards={cards}
             name={name}
-            op={receipt}
-            close={() => showReceipt(null)}
+            op={operationDetails}
+            close={() => setOperationDetails(null)}
           />
         )}
         {active && flight && (

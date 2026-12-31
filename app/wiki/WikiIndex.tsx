@@ -2,14 +2,25 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Select } from "../components/ui/Select";
-import { Search, BookOpen } from "lucide-react";
+import { Search, BookOpen, ArrowUpRight } from "lucide-react";
 import type { WikiSummary } from "../lib/types";
 
 const COVERS: Record<string, string> = {
   "kak-vstupit": "/images/artwork/join-application.webp",
   "pervye-shagi": "/images/artwork/first-home.webp",
 };
-const DEFAULT_COVER = "/images/faq-desk.jpg";
+const landscapes = [
+  "shared-world",
+  "map-news",
+  "first-home",
+  "join-application",
+];
+function cover(id: string) {
+  const index =
+    Array.from(id).reduce((sum, c) => sum + c.charCodeAt(0), 0) %
+    landscapes.length;
+  return COVERS[id] ?? `/images/artwork/${landscapes[index]}.webp`;
+}
 
 export function WikiIndex({
   articles,
@@ -74,7 +85,17 @@ export function WikiIndex({
 
       {!articles.length && <p>Статьи пока не опубликованы.</p>}
       {articles.length > 0 && !visible.length && (
-        <p>По этому запросу ничего не нашлось.</p>
+        <p>
+          Ничего не нашлось.{" "}
+          <button
+            onClick={() => {
+              setCategory("all");
+              setQuery("");
+            }}
+          >
+            Сбросить фильтры
+          </button>
+        </p>
       )}
 
       <div className="wikiGrid">
@@ -87,7 +108,7 @@ export function WikiIndex({
             <div
               className="wikiCardCover"
               style={{
-                backgroundImage: `url(${COVERS[article.id] ?? DEFAULT_COVER})`,
+                backgroundImage: `url(${cover(article.id)})`,
               }}
             >
               <span>{article.category}</span>
@@ -95,6 +116,9 @@ export function WikiIndex({
             <div className="wikiCardBody">
               <h2>{article.title}</h2>
               <p>{article.summary}</p>
+              <span>
+                Читать статью <ArrowUpRight size={18} aria-hidden />
+              </span>
             </div>
           </Link>
         ))}

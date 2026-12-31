@@ -1,7 +1,7 @@
 "use client";
 import { CopyModal, ModalPresence } from "../components/ui/Modal";
 import { useMemo, useState } from "react";
-import { Check, Copy, Search, Star, X } from "lucide-react";
+import { Check, Copy, Search, Crown, X } from "lucide-react";
 import { copyText } from "../utils/clipboard";
 import type { StaffMember, StaffRoleKey } from "../lib/types";
 
@@ -105,16 +105,17 @@ function MemberCard({
           <div>
             <h3>{name}</h3>
             <small>
-              {owner ? "Владелец проекта" : ROLE_LABELS[role ?? "helpers"]}
+              {owner ? (
+                <>
+                  <Crown size={15} /> Владелец проекта
+                </>
+              ) : (
+                ROLE_LABELS[role ?? "helpers"]
+              )}
             </small>
           </div>
           <CopyNick value={name} />
         </div>
-        {owner && (
-          <span className="staffOwnerBadge">
-            <Star size={13} /> Владелец
-          </span>
-        )}
         {positions.length > 0 && (
           <div className="staffPositions">
             {positions.map((item) => (
@@ -158,8 +159,8 @@ export function StaffDirectory({
     };
   });
 
-  const ownerKeys = new Set(OWNER_NAMES.map(normalizeName));
   const team = useMemo(() => {
+    const ownerKeys = new Set(OWNER_NAMES.map(normalizeName));
     const seen = new Set<string>();
     const result: StaffMember[] = [];
     for (const member of list) {
@@ -175,11 +176,13 @@ export function StaffDirectory({
       result.push(member);
     }
     return result;
-  }, [list, ownerKeys]);
+  }, [list]);
 
   const needle = query.trim().toLowerCase();
-  const visibleOwners = owners.filter(
-    (owner) => !needle || owner.name.toLowerCase().includes(needle),
+  const visibleOwners = owners.filter((owner) =>
+    normalizeName([owner.name, owner.position, "Владелец"].join(" ")).includes(
+      needle,
+    ),
   );
   const groups = ROLE_ORDER.map((role) => ({
     role,
@@ -187,7 +190,9 @@ export function StaffDirectory({
     members: team.filter(
       (member) =>
         member.role === role &&
-        (!needle || member.name.toLowerCase().includes(needle)),
+        normalizeName(
+          [member.name, member.position, ROLE_LABELS[role]].join(" "),
+        ).includes(needle),
     ),
   })).filter((group) => group.members.length > 0);
 
@@ -202,7 +207,7 @@ export function StaffDirectory({
           <input
             type="search"
             value={query}
-            placeholder="Найти участника по нику"
+            placeholder="Поиск по нику или роли"
             aria-label="Поиск по составу"
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -245,7 +250,9 @@ export function StaffDirectory({
 
       {groups.map((group) => (
         <section key={group.role} aria-label={group.label}>
-          <h2>{group.label}</h2>
+          <h2>
+            {group.label} <span>{group.members.length}</span>
+          </h2>
           <div className="staffGrid">
             {group.members.map((member) => (
               <MemberCard
@@ -262,7 +269,7 @@ export function StaffDirectory({
 
       {!failed && !hasAny && (
         <div className="staffEmpty">
-          <p>Такого ника в составе нет.</p>
+          <p>Участников по этому запросу нет.</p>
           <button type="button" onClick={() => setQuery("")}>
             Показать всех
           </button>

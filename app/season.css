@@ -1,3 +1,7 @@
+.wikiArticlePage,
+.wikiPage,
+.shopPage,
+.staffPage,
 .accountPage,
 .accountDropdown {
   --edge: color-mix(in srgb, var(--ink) 8%, transparent);

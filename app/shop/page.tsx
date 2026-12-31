@@ -22,19 +22,6 @@ export default async function ShopPage() {
     <>
       <Header skin={skin} />
       <main className="shopPage">
-        <section className="shopHero">
-          <div>
-            <small>Поддержка сервера</small>
-            <h1>Магазин Lumona</h1>
-            <p>
-              Косметика для персонажа: головные уборы, питомцы, крылья и следы.
-              Оплата проходит через EasyDonate.
-            </p>
-            <a href="#catalog" className="shopHeroLink">
-              Каталог
-            </a>
-          </div>
-        </section>
         <ShopCatalog defaultUsername={defaultUsername} />
       </main>
     </>

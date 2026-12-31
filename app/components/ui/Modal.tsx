@@ -22,7 +22,7 @@ const surfaces = {
   options: "shopDialog shopOptionsDialog",
   issue: "walletModal issueModal",
   transfer: "walletModal payDialog",
-  receipt: "walletModal receipt",
+  details: "walletModal transferDetails",
   success: "walletModal paid",
 };
 
